@@ -1,6 +1,6 @@
 {
-  "name": "Choisis Ton Film",
-  "short_name": "Choisis Ton Film",
+  "name": "Choose Your Movie",
+  "short_name": "Choose Your Movie",
   "description": "Movie and series recommendations that match your mood, with trending titles and a watchlist.",
   "lang": "en",
   "start_url": "./#mood",

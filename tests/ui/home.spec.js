@@ -26,6 +26,22 @@ test('question, three picks, then my list', async ({ page, context }) => {
   expect(calls.every((u) => !u.searchParams.get('with_genres'))).toBe(true);
 });
 
+test('the app name follows the language', async ({ page }) => {
+  await page.goto('./#mood');
+  await expect(page).toHaveTitle('Choisis Ton Film');
+  await page.locator('#langMenu .lm-btn').click();
+  await page.locator('#lmList [data-lang="en"]').click();
+  await expect(page.locator('header h1')).toHaveText('Choose Your Movie');
+  await expect(page).toHaveTitle('Choose Your Movie');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.webmanifest');
+  await page.locator('#langMenu .lm-btn').click();
+  await page.locator('#lmList [data-lang="it"]').click();
+  await expect(page.locator('header h1')).toHaveText('Scegli il Tuo Film');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.it.webmanifest');
+  const manifest = await (await page.request.get('./manifest.it.webmanifest')).json();
+  expect(manifest.name).toBe('Scegli il Tuo Film');
+});
+
 test('a search replaces the picks, clearing it brings them back', async ({ page }) => {
   await page.goto('./#mood');
   await page.locator('#moodInput').fill('une comédie');

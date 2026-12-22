@@ -1,7 +1,7 @@
 <p align="center"><b>English</b> · <a href="README.drj.md">Darija</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a></p>
 
 <p align="center">
-  <img src="docs/banner.en.svg" alt="Choisis Ton Film: say what you feel like watching, the app finds the movie or series" width="100%">
+  <img src="docs/banner.en.svg" alt="Choose Your Movie: say what you feel like watching, the app finds the movie or series" width="100%">
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 ---
 
-**Choisis Ton Film** answers the question everyone asks every evening: *"what shall we watch?"*.
+**Choose Your Movie** answers the question everyone asks every evening: *"what shall we watch?"*.
 You describe what you feel like watching the way you would tell a friend, **in English, French, Spanish, German, Italian, Portuguese or Moroccan Darija**, and the app suggests matching movies and series, along with **where to stream them legally in your country** (about 140 countries).
 
 > "A cozy, funny night with some mystery, like Knives Out"
@@ -36,7 +36,7 @@ You describe what you feel like watching the way you would tell a friend, **in E
 It is an installable web app (PWA) with no server, no account and no dependencies: plain HTML, CSS and native JavaScript.
 
 <p align="center">
-  <img src="docs/home.en.png" alt="Choisis Ton Film home screen" width="760">
+  <img src="docs/home.en.png" alt="Choose Your Movie home screen" width="760">
 </p>
 
 ## Features
@@ -168,7 +168,7 @@ The **taste profile** adds to this score: each rating gives its genres an affini
 
 ## Security and privacy
 
-Choisis Ton Film is designed to know nothing about you.
+Choose Your Movie is designed to know nothing about you.
 
 | | |
 |---|---|
@@ -220,7 +220,7 @@ Streaming availability: [JustWatch](https://www.justwatch.com/), via the TMDB AP
 
 Icon: "clapperboard" pictogram from [Lucide](https://lucide.dev) (ISC licence, see [icons/LICENSE-lucide.txt](icons/LICENSE-lucide.txt)).
 
-Netflix, Prime Video, Disney+ and other service names and logos are trademarks of their respective owners. Choisis Ton Film is not affiliated with any of these services, nor with TMDB or JustWatch.
+Netflix, Prime Video, Disney+ and other service names and logos are trademarks of their respective owners. Choose Your Movie is not affiliated with any of these services, nor with TMDB or JustWatch.
 
 Free, non-commercial personal project published by rliu-labs, hosted by GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Contact: [GitHub issues](https://github.com/rliu-labs/choisis-ton-film/issues).
 

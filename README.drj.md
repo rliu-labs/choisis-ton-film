@@ -1,7 +1,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Darija</b> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a></p>
 
 <p align="center">
-  <img src="docs/banner.drj.svg" alt="Choisis Ton Film : gol chno bghiti tchouf, w l'appli katl9a lik l film wla l msalsal" width="100%">
+  <img src="docs/banner.drj.svg" alt="Khtar Film Dyalek : gol chno bghiti tchouf, w l'appli katl9a lik l film wla l msalsal" width="100%">
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 ---
 
-**Choisis Ton Film** kayjaweb 3la so2al dyal kol lila : *« chno nchoufo ? »*.
+**Khtar Film Dyalek** kayjaweb 3la so2al dyal kol lila : *« chno nchoufo ? »*.
 Katkteb chno bghiti b7al ila katgoulha l sa7bek, **b darija, fransawiya, engliziya, sbanyoliya, almaniya, taliyaniya wla portugaliya**, w l'appli kat9tare7 3lik aflam w msalsalat li kayjiw m3a dou9ek, w **fin tchoufhom b l9anoun f bladek** (ta9riban 140 blad).
 
 > « bghit chi film dyal d7k w fih lghaz »
@@ -36,7 +36,7 @@ Katkteb chno bghiti b7al ila katgoulha l sa7bek, **b darija, fransawiya, englizi
 Hiya application web katinstalla (PWA), bla serveur, bla compte, bla dépendances : ghir HTML, CSS w JavaScript natif.
 
 <p align="center">
-  <img src="docs/home.drj.png" alt="L'écran dyal l bdya f Choisis Ton Film" width="760">
+  <img src="docs/home.drj.png" alt="L'écran dyal l bdya f Khtar Film Dyalek" width="760">
 </p>
 
 ## Chno kaydir
@@ -160,7 +160,7 @@ Mn ba3d, kol résultat kayakhod n9ta : +3 3la kol genre bghitih, −6 3la kol ge
 
 ## Aman w khousousiya
 
-Choisis Ton Film mdayra bach ma t3ref 7tta 7aja 3lik.
+Khtar Film Dyalek mdayra bach ma t3ref 7tta 7aja 3lik.
 
 | | |
 |---|---|
@@ -212,7 +212,7 @@ Disponibilités streaming : [JustWatch](https://www.justwatch.com/), 3la API dya
 
 Icône : pictogramme « clapperboard » mn [Lucide](https://lucide.dev) (licence ISC, chouf [icons/LICENSE-lucide.txt](icons/LICENSE-lucide.txt)).
 
-Netflix, Prime Video, Disney+ w smiyat w logos dyal plateformes khrin homa marques dyal moualin dyalhom. Choisis Ton Film ma3ndha 7ta 3ala9a m3a had les services, wla m3a TMDB wla JustWatch.
+Netflix, Prime Video, Disney+ w smiyat w logos dyal plateformes khrin homa marques dyal moualin dyalhom. Khtar Film Dyalek ma3ndha 7ta 3ala9a m3a had les services, wla m3a TMDB wla JustWatch.
 
 Mentions légales : projet perso, batel w machi commercial, nachro rliu-labs, w l hébergeur howa GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Contact : [issues GitHub](https://github.com/rliu-labs/choisis-ton-film/issues).
 

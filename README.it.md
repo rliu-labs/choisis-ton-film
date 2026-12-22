@@ -1,7 +1,7 @@
 <p align="center"><a href="README.md">English</a> · <a href="README.drj.md">Darija</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Italiano</b> · <a href="README.pt.md">Português</a></p>
 
 <p align="center">
-  <img src="docs/banner.it.svg" alt="Choisis Ton Film: di' cosa ti va di guardare, l'app trova il film o la serie" width="100%">
+  <img src="docs/banner.it.svg" alt="Scegli il Tuo Film: di' cosa ti va di guardare, l'app trova il film o la serie" width="100%">
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 ---
 
-**Choisis Ton Film** risponde alla domanda di ogni sera: *«cosa guardiamo?»*.
+**Scegli il Tuo Film** risponde alla domanda di ogni sera: *«cosa guardiamo?»*.
 Scrivi cosa ti va di vedere come lo diresti a un amico, **in italiano, inglese, francese, spagnolo, tedesco, portoghese o darija marocchino**, e l'app ti propone film e serie adatti, con **dove guardarli legalmente nel tuo paese** (circa 140 paesi).
 
 > «Una serata rilassante, divertente e con un po' di mistero, come Cena con delitto»
@@ -36,7 +36,7 @@ Scrivi cosa ti va di vedere come lo diresti a un amico, **in italiano, inglese, 
 È un'app web installabile (PWA), senza server, senza account e senza dipendenze: HTML, CSS e JavaScript nativo.
 
 <p align="center">
-  <img src="docs/home.it.png" alt="Schermata iniziale di Choisis Ton Film" width="760">
+  <img src="docs/home.it.png" alt="Schermata iniziale di Scegli il Tuo Film" width="760">
 </p>
 
 ## Funzionalità
@@ -161,7 +161,7 @@ Il **profilo dei gusti** si aggiunge a questo punteggio: ogni voto dà ai suoi g
 
 ## Sicurezza e privacy
 
-Choisis Ton Film è pensata per non sapere niente di te.
+Scegli il Tuo Film è pensata per non sapere niente di te.
 
 | | |
 |---|---|
@@ -213,7 +213,7 @@ Disponibilità in streaming: [JustWatch](https://www.justwatch.com/), tramite l'
 
 Icona: pittogramma «clapperboard» di [Lucide](https://lucide.dev) (licenza ISC, vedi [icons/LICENSE-lucide.txt](icons/LICENSE-lucide.txt)).
 
-Netflix, Prime Video, Disney+ e gli altri nomi e loghi delle piattaforme sono marchi dei rispettivi proprietari. Choisis Ton Film non è affiliato a nessuno di questi servizi, né a TMDB o JustWatch.
+Netflix, Prime Video, Disney+ e gli altri nomi e loghi delle piattaforme sono marchi dei rispettivi proprietari. Scegli il Tuo Film non è affiliato a nessuno di questi servizi, né a TMDB o JustWatch.
 
 Note legali: progetto personale, gratuito e non commerciale, pubblicato da rliu-labs e ospitato da GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Contatto: [issue su GitHub](https://github.com/rliu-labs/choisis-ton-film/issues).
 

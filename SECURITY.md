@@ -6,7 +6,7 @@ Use GitHub's private reporting instead: **Security** tab → **Report a vulnerab
 I will reply as soon as possible and fix it as a priority.
 
 ## What the app protects
-- **No server**: Choisis Ton Film is a static site. No data goes through a server of mine.
+- **No server**: Choose Your Movie is a static site. No data goes through a server of mine.
 - **Local TMDB key**: it is stored only in the browser (`localStorage`) and sent only to `api.themoviedb.org`, over HTTPS.
 - **Local lists and ratings**: "to watch", "seen", your ratings and your taste profile stay on your device; the JSON export is a file you keep. It also holds your own lists, followed people and **private notes**, in clear: share it with care. Private notes are never part of share links or QR transfers; own lists and followed people are part of a QR transfer when you send your lists.
 - **No tracking**: no analytics, no ads, no cookies. The only third parties are TMDB (data and images), YouTube (trailers, privacy-enhanced mode, only when you press "Trailer") and, only when you use the phone-to-TV transfer, a movie night or phone notifications, the ntfy.sh relay. Transfers and movie nights are end-to-end encrypted, so the relay cannot read them (it does see your IP address and when you use it); notifications are not (see below).
@@ -26,4 +26,4 @@ I will reply as soon as possible and fix it as a priority.
 - Your TMDB key is free and can be revoked at any time from your themoviedb.org account.
 - Only send your data from the "Send to the other device" page right after scanning the QR code on **your own** screen. A transfer link that someone sends you would deliver your key and lists to them; the page reminds you of this.
 - Anyone who can see the QR code on your TV could send it settings while it is displayed. Close the QR code (or leave the page) when you are not using it.
-- All GitHub Pages sites of the same account share one address (`<account>.github.io`) and therefore one browser storage. Only publish sites you trust under the same account as Choisis Ton Film, or use a custom domain.
+- All GitHub Pages sites of the same account share one address (`<account>.github.io`) and therefore one browser storage. Only publish sites you trust under the same account as Choose Your Movie, or use a custom domain.
