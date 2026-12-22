@@ -397,6 +397,28 @@ const ERA_WORDS = [
   ['future', /\b(futur|futuriste|future|futuristic|dystopi(e|que|a|an|sch)|post[- ]apocalyptique|post[- ]apocalyptic|futuro|futurista|distopi(a|co|ca)|zukunft|endzeit|postapokalyptisch)\b/],
 ];
 
+// The genres behind each mood label, for the reasons shown with a result.
+export const moodGenres = (label) => ({ movie: MOOD_BY_LABEL.get(label)?.m || [], tv: MOOD_BY_LABEL.get(label)?.t || [] });
+
+// The parsed mood without the criteria the user removed. Keys: 'mood:<label>', 'x:<genre id>',
+// 'similar', 'type', 'recent', 'classic', 'short', 'release', 'era'.
+export function dropCriteria(mood, dropped) {
+  const res = { ...mood, moods: mood.moods.filter((l) => !dropped.has(`mood:${l}`)), movieGenres: new Set(), tvGenres: new Set(), exclude: new Set() };
+  for (const label of res.moods) {
+    const m = MOOD_BY_LABEL.get(label);
+    m.m.forEach((g) => res.movieGenres.add(g));
+    m.t.forEach((g) => res.tvGenres.add(g));
+    (m.x || []).forEach((g) => res.exclude.add(g));
+  }
+  for (const g of res.movieGenres) res.exclude.delete(g);
+  for (const g of [...res.exclude]) if (dropped.has(`x:${g}`)) res.exclude.delete(g);
+  if (dropped.has('similar')) res.similarTo = null;
+  if (dropped.has('type')) res.type = 'all';
+  for (const k of ['recent', 'classic', 'short']) if (dropped.has(k)) res[k] = false;
+  for (const k of ['release', 'era']) if (dropped.has(k)) res[k] = null;
+  return res;
+}
+
 // Taste profile: from the ratings (1 to 5) given to seen titles,
 // computes a per-genre affinity between -1 (hates) and +1 (loves).
 export function buildProfile(entries) {

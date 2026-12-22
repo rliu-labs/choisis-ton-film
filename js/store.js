@@ -1,6 +1,8 @@
 // Local (browser) storage: language, country, TMDB key, "to watch" / "seen" lists, trending watch, alerts.
 const K = { push: 'cine.push', active: 'cine.activeProviders', providers: 'cine.providers', mediaType: 'cine.mediaType', lang: 'cine.lang', region: 'cine.region', key: 'cine.tmdbKey', list: 'cine.list', trend: 'cine.trendSeen', display: 'cine.display', theme: 'cine.theme', snaps: 'cine.watchSnaps', alerts: 'cine.alerts', filters: 'cine.filters', hidden: 'cine.hidden' };
 
+import { cleanNotes, cleanLists, cleanPeople, cleanItem, cleanRewatches, NOTE_MAX } from './library.js?v=26';
+
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
@@ -123,7 +125,7 @@ export function setStatus(it, status) {
     const prev = list[k] || {};
     list[k] = {
       ...prev,
-      ...(status !== 'seen' ? { rating: undefined, seenAt: undefined } : {}),
+      ...(status !== 'seen' ? { rating: undefined, seenAt: undefined, rewatches: undefined } : {}),
       id: it.id, media_type: it.media_type,
       title: it.title || it.name, poster_path: it.poster_path,
       date: it.release_date || it.first_air_date || '',
@@ -135,6 +137,58 @@ export function setStatus(it, status) {
     };
   }
   write(K.list, list);
+}
+
+// Private notes: kept apart from the lists, so that no share link or QR transfer can carry them.
+export const getNotes = () => read('cine.notes', {});
+export const getNote = (it) => getNotes()[itemKey(it)] || '';
+export function setNote(it, text) {
+  const all = getNotes();
+  const v = String(text || '').slice(0, NOTE_MAX);
+  if (v.trim()) all[itemKey(it)] = v; else delete all[itemKey(it)];
+  write('cine.notes', all);
+}
+
+// Custom lists.
+export const getLists = () => cleanLists(read('cine.lists', []));
+export function createList(name) {
+  const lists = getLists();
+  const id = `l${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  const c = cleanLists([...lists, { id, name, items: {} }]);
+  write('cine.lists', c);
+  return c.some((l) => l.id === id) ? id : '';
+}
+export const deleteList = (id) => write('cine.lists', getLists().filter((l) => l.id !== id));
+export function toggleInList(id, it) {
+  const lists = getLists();
+  const l = lists.find((x) => x.id === id);
+  if (!l) return;
+  const k = itemKey(it);
+  if (l.items[k]) delete l.items[k]; else l.items[k] = cleanItem({ ...it, genre_ids: it.genre_ids || (it.genres || []).map((g) => g.id) });
+  write('cine.lists', lists);
+}
+
+// Followed people (actors, directors).
+export const getPeople = () => cleanPeople(read('cine.people', {}));
+export function followPerson(p, on) {
+  const all = getPeople();
+  if (!on) delete all[p.id];
+  else all[p.id] = { id: p.id, name: p.name, profile_path: p.profile_path, since: new Date().toISOString().slice(0, 10), sent: [], checked: Date.now() };
+  write('cine.people', cleanPeople(all));
+}
+export function markPerson(id, sent = []) {
+  const all = getPeople();
+  if (!all[id]) return;
+  all[id] = { ...all[id], sent: [...new Set([...all[id].sent, ...sent])], checked: Date.now() };
+  write('cine.people', cleanPeople(all));
+}
+
+// Rewatch dates of a seen title.
+export function setRewatch(it, time, on) {
+  const e = getEntry(it);
+  if (e?.status !== 'seen' || !time) return;
+  const rest = (e.rewatches || []).filter((x) => x !== time);
+  patchEntry(itemKey(it), { rewatches: cleanRewatches(on ? [...rest, time] : rest), updatedAt: Date.now() });
 }
 
 // "To watch" alerts: one snapshot per title ({ 'tv:1399': { region, prov, names, seasons, at } }) and pending alerts.
@@ -150,7 +204,8 @@ export function setSnap(key, snap) {
 // Alerts that still apply (the title is still in "to watch").
 export function getAlerts() {
   const list = getList();
-  return read(K.alerts, []).filter((a) => list[a.key]?.status === 'towatch' || list[a.key]?.follow);
+  const people = getPeople();
+  return read(K.alerts, []).filter((a) => (a.kind === 'person' ? people[a.person] : list[a.key]?.status === 'towatch' || list[a.key]?.follow));
 }
 export function addAlerts(items) {
   if (!items.length) return;
@@ -188,6 +243,7 @@ export function cleanEntry(k, e) {
     status: e.status, updatedAt: num(e.updatedAt),
     ...(e.status === 'seen' && rating >= 1 && rating <= 5 ? { rating } : {}),
     ...(e.status === 'seen' && num(e.seenAt) > 0 ? { seenAt: num(e.seenAt) } : {}),
+    ...(e.status === 'seen' && cleanRewatches(e.rewatches).length ? { rewatches: cleanRewatches(e.rewatches) } : {}),
     ...(num(e.runtime) > 0 && num(e.runtime) < 2000 ? { runtime: Math.round(num(e.runtime)) } : {}),
     // Series progress: last episode seen ({ s, e }) and "followed" flag.
     ...(type === 'tv' && e.progress && Number.isInteger(e.progress.s) && Number.isInteger(e.progress.e) && e.progress.s >= 0 && e.progress.e >= 0
@@ -198,7 +254,7 @@ export function cleanEntry(k, e) {
 const cleanIds = (ids) => (Array.isArray(ids) ? [...new Set(ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 200) : []);
 
 export function exportData() {
-  return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), list: getList() }, null, 2);
+  return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), list: getList(), lists: getLists(), people: getPeople(), notes: getNotes() }, null, 2);
 }
 export function importData(json) {
   const data = JSON.parse(json);
@@ -210,7 +266,19 @@ export function importData(json) {
     if (c) { list[k] = c; n++; }
   }
   write(K.list, list);
+  mergeLibrary(data);
+  write('cine.notes', { ...getNotes(), ...cleanNotes(data.notes) });
   return n;
+}
+// Custom lists and followed people from a backup or a transfer, added to the ones here.
+function mergeLibrary(data) {
+  const lists = getLists();
+  for (const l of cleanLists(data.lists)) {
+    const mine = lists.find((x) => x.id === l.id);
+    if (mine) Object.assign(mine.items, l.items); else lists.push(l);
+  }
+  write('cine.lists', cleanLists(lists));
+  write('cine.people', cleanPeople({ ...cleanPeople(data.people), ...getPeople() }));
 }
 
 // Transfer to another device (QR code): TMDB key, language, country, services, theme and, optionally, the lists.
@@ -218,7 +286,7 @@ export function exportTransfer(withLists = true) {
   return {
     v: 1, key: getKey(), lang: getLang(), region: getRegion(), theme: getTheme(),
     providers: read(K.providers, null), mediaType: read(K.mediaType, null),
-    ...(withLists ? { list: getList() } : {}),
+    ...(withLists ? { list: getList(), lists: getLists(), people: getPeople() } : {}), // never the private notes
   };
 }
 // Applies a received transfer. Lists are merged (the most recent version of each title wins).
@@ -235,6 +303,7 @@ export function importTransfer(d) {
     write(K.providers, providers);
   }
   if (['movie', 'tv', 'all'].includes(d.mediaType)) setMediaType(d.mediaType);
+  mergeLibrary(d);
   if (!d.list || typeof d.list !== 'object') return 0;
   const list = getList();
   let n = 0;
@@ -242,7 +311,10 @@ export function importTransfer(d) {
     const c = cleanEntry(k, e);
     if (!c) continue;
     n++;
+    // Rewatch dates of both devices are kept.
+    const dates = cleanRewatches([...(list[k]?.rewatches || []), ...(c.rewatches || [])]);
     if (!list[k] || c.updatedAt > (list[k].updatedAt || 0)) list[k] = c;
+    if (list[k].status === 'seen' && dates.length) list[k] = { ...list[k], rewatches: dates };
   }
   write(K.list, list);
   return n;

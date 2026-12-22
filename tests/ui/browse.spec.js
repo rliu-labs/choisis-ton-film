@@ -18,7 +18,7 @@ test('mood search from a preset shows a poster grid', async ({ page, shot }, tes
   }
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
   expect(await page.locator('#moodOut .card').count()).toBeGreaterThan(5);
-  await expect(page.locator('#moodOut .hint').first()).toContainText(/.+/);
+  await expect(page.locator('#moodOut .understood')).toContainText(/.+/);
   if (isTv(testInfo)) {
     // Down arrow from the presets reaches the posters (the page scrolls with the focus).
     for (let i = 0; i < 12 && !(await page.evaluate(() => document.activeElement?.classList.contains('card'))); i++) await page.keyboard.press('ArrowDown');
@@ -26,7 +26,7 @@ test('mood search from a preset shows a poster grid', async ({ page, shot }, tes
     await expect(page.locator('#moodOut .card:focus')).toBeInViewport();
     await page.waitForTimeout(600); // smooth scrolling
   } else {
-    await page.locator('#moodOut .hint').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.locator('#moodOut .understood').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   }
   await shot('02-mood-results');
 });
@@ -39,6 +39,7 @@ test('typing a mood suggests presets, then "Show more" adds posters', async ({ p
   const cards = page.locator('#moodOut .card');
   await expect(cards.first()).toBeVisible();
   const before = await cards.count();
+  await page.locator('.all-btn').click();
   await page.locator('.more-btn').click();
   await expect(page.locator('.more-row')).toBeVisible();
   await expect.poll(async () => (await cards.count()) > before || await page.locator('.more-row .hint').isVisible()).toBe(true);

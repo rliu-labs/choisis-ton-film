@@ -1,7 +1,7 @@
 // Service worker: the interface works offline; TMDB data stays online (posters are cached).
-const SHELL = 'cine-shell-v25';
+const SHELL = 'cine-shell-v26';
 const IMGS = 'cine-img-v1';
-const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/app.js', 'js/mood.js', 'js/tmdb.js', 'js/store.js', 'js/i18n.js', 'js/tv.js', 'js/qr.js', 'js/pair.js', 'js/alerts.js', 'js/filters.js', 'js/share.js', 'js/importers.js', 'js/review.js', 'js/party.js', 'js/push.js', 'js/series.js', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/tmdb.svg'];
+const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/app.js', 'js/mood.js', 'js/tmdb.js', 'js/store.js', 'js/i18n.js', 'js/tv.js', 'js/qr.js', 'js/pair.js', 'js/alerts.js', 'js/filters.js', 'js/share.js', 'js/importers.js', 'js/review.js', 'js/party.js', 'js/push.js', 'js/series.js', 'js/picks.js', 'js/library.js', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/tmdb.svg'];
 
 // Posters are opaque responses, which browsers count as several MB each against the storage quota:
 // keep only the most recent ones so the cache cannot fill the device.

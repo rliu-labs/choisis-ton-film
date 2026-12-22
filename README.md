@@ -69,6 +69,13 @@ It is an installable web app (PWA) with no server, no account and no dependencie
 | 📥 **Import Letterboxd, IMDb, Trakt** | Load your seen titles, ratings and watchlists from their export files (Letterboxd .zip, IMDb .csv, Trakt .json): your taste profile works from day one. |
 | 📊 **My year** | Your year in movies and series: titles seen, hours of movies, average rating, favourite decade, titles per month, top genres and favourites. |
 | 🎟️ **In cinemas and coming soon** | What's showing now and the next cinema releases in your country, next to the trending titles. |
+| 🏆 **Three for tonight** | Every mood search starts with three titles not seen yet, each with the reasons it suits you; the full list is one click away. |
+| 🏷️ **Removable tags** | What the app understood is shown as tags: tap × to drop one. |
+| 👪 **Who is watching?** | Just me, two of us, family or friends. Family evenings keep to all-ages ratings. The choice is never saved. |
+| 🎞️ **Sagas in order** | A movie page lists its saga in release order and points out the part you are missing. |
+| ⭐ **Follow people** | Follow an actor or director and get an alert when something new of theirs comes out. |
+| 🗂️ **Own lists and private notes** | Make your own lists and keep a private note on a title. Notes are never shared or sent by QR code. |
+| 🔁 **Rewatches** | Record the date of each time you watch a title again. |
 
 ## Works on every screen
 

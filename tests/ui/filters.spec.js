@@ -13,7 +13,7 @@ test('era and date sort narrow the mood search', async ({ page, context, shot },
   await panel.locator('summary').click();
   await page.locator('.dchip[data-k="era"][data-v="future"]').click();
   await expect(page.locator('#datePanel .dcount')).toHaveText('1');
-  await expect(page.locator('#moodOut .hint').first()).toContainText('Futur');
+  await expect(page.locator('#moodOut .understood')).toContainText('Futur');
   // Only the mocked titles tagged with a "future" keyword are left.
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
   const titles = await page.locator('#moodOut .card').evaluateAll((els) => els.map((e) => e.title));
@@ -26,7 +26,7 @@ test('era and date sort narrow the mood search', async ({ page, context, shot },
   await expect.poll(() => discoverCalls(context).at(-1).searchParams.get('sort_by')).toBe('primary_release_date.desc');
   // Newest first: release years never go up.
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
-  const years = (await page.locator('#moodOut .card small:not(.why):not(.mine)').allTextContents()).map((s) => Number((s.match(/\d{4}/) || [0])[0]));
+  const years = (await page.locator('#moodOut .all-res .card small:not(.why):not(.mine)').allTextContents()).map((s) => Number((s.match(/\d{4}/) || [0])[0]));
   expect(years).toEqual([...years].sort((a, b) => b - a));
   if (!isTv(testInfo)) await panel.scrollIntoViewIfNeeded();
   await shot('20-date-era');
@@ -43,7 +43,7 @@ test('a decade in the sentence filters the release dates', async ({ page, contex
   await page.goto('./#mood');
   await page.locator('#moodInput').fill('une comédie des années 2010');
   await page.locator('#moodInput').press('Enter');
-  await expect(page.locator('#moodOut .hint').first()).toContainText('Années 2010');
+  await expect(page.locator('#moodOut .understood')).toContainText('Années 2010');
   const last = discoverCalls(context).at(-1);
   expect(last.searchParams.get('primary_release_date.gte')).toBe('2010-01-01');
   expect(last.searchParams.get('primary_release_date.lte')).toBe('2019-12-31');

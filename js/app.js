@@ -1,18 +1,20 @@
-import { parseMood, scoreItem, genreMaps, buildProfile } from './mood.js?v=25';
-import * as api from './tmdb.js?v=25';
-import * as store from './store.js?v=25';
-import { resolveTv, setTv, isTv } from './tv.js?v=25';
-import { qrSvg } from './qr.js?v=25';
-import * as pair from './pair.js?v=25';
-import * as alerts from './alerts.js?v=25';
-import * as party from './party.js?v=25';
-import * as push from './push.js?v=25';
-import { seriesState, nextEpisode, epCode } from './series.js?v=25';
-import { ERA_KEYS, RELEASES, SORTS, RUNTIMES, AGES, cleanFilters, activeCount, needsDiscover, discoverParams, inRelease, sortItems } from './filters.js?v=25';
-import { readFile, mergeRows, resolve as resolveImport, unzip } from './importers.js?v=25';
-import { yearStats, seenYears, missingRuntime } from './review.js?v=25';
-import { titleLink, parseTitle, listLink, parseList, pickRandom, MAX_SHARED } from './share.js?v=25';
-import { intlLang, t, getLang, setLang, LANGS, moodLabel, DEFAULT_LANG, guessCountry, countryOptions, countryName } from './i18n.js?v=25';
+import { parseMood, scoreItem, genreMaps, buildProfile, moodGenres, dropCriteria } from './mood.js?v=26';
+import * as picks from './picks.js?v=26';
+import { newReleases, dayToTime, NOTE_MAX } from './library.js?v=26';
+import * as api from './tmdb.js?v=26';
+import * as store from './store.js?v=26';
+import { resolveTv, setTv, isTv } from './tv.js?v=26';
+import { qrSvg } from './qr.js?v=26';
+import * as pair from './pair.js?v=26';
+import * as alerts from './alerts.js?v=26';
+import * as party from './party.js?v=26';
+import * as push from './push.js?v=26';
+import { seriesState, nextEpisode, epCode } from './series.js?v=26';
+import { ERA_KEYS, RELEASES, SORTS, RUNTIMES, AGES, cleanFilters, activeCount, needsDiscover, discoverParams, inRelease, sortItems } from './filters.js?v=26';
+import { readFile, mergeRows, resolve as resolveImport, unzip } from './importers.js?v=26';
+import { yearStats, seenYears, missingRuntime } from './review.js?v=26';
+import { titleLink, parseTitle, listLink, parseList, pickRandom, MAX_SHARED } from './share.js?v=26';
+import { intlLang, t, getLang, setLang, LANGS, moodLabel, DEFAULT_LANG, guessCountry, countryOptions, countryName } from './i18n.js?v=26';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -162,6 +164,7 @@ function card(it, extra = {}, list = store.getList()) {
         <strong>${esc(titleOf(it))}</strong>
         <small>${it.media_type === 'tv' ? t('tv') : t('movie')} · ${esc(year(it)) || '—'}${genres ? ` · ${esc(genres)}` : ''}</small>
         ${extra.why ? `<small class="why">${esc(extra.why)}</small>` : ''}
+        ${extra.reasons?.length ? extra.reasons.map((r) => `<small class="why reason">✓ ${esc(r)}</small>`).join('') : ''}
         ${extra.rating ? `<small class="mine">${'★'.repeat(extra.rating)}${'☆'.repeat(5 - extra.rating)}</small>` : ''}
       </div>
     </button>`;
@@ -443,6 +446,9 @@ async function viewMood() {
         <button class="primary">${t('find')}</button>
       </form>
       <p class="hint" id="voiceMsg" role="status" hidden></p>
+      <div class="frow who-row" ${isTitle ? 'hidden' : ''}><span class="flabel">${t('whoT')}</span>
+        <div class="fchips" role="group" aria-label="${esc(t('whoT'))}">${picks.COMPANY_KEYS.map((k) => `<button type="button" class="wchip ${who === k ? 'on' : ''}" data-w="${k}" aria-pressed="${who === k}">${esc(t('who')[k])}</button>`).join('')}</div>
+      </div>
       <div class="row surprise-row"><button type="button" id="surpriseBtn">🎲 ${t('surprise')}</button><a class="btn" href="#party" id="partyBtn">👥 ${t('partyBtn')}</a></div>
       <div class="chips" id="presets" ${isTitle ? 'hidden' : ''}>${presets.map((p) => `<button type="button" class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div>
     </section>
@@ -450,7 +456,13 @@ async function viewMood() {
   const input = $('#moodInput');
   const rerun = () => { if (searchMode === 'mood' && lastQuery) runMood(lastQuery); if (searchMode === 'title' && lastTitle) runTitle(lastTitle); };
   bindFilterBar(rerun);
-  const go = (q) => { hideSugg(); if (searchMode === 'title') runTitle(q); else runMood(q); };
+  const go = (q) => { hideSugg(); if (searchMode === 'title') runTitle(q); else { dropped.clear(); runMood(q); } };
+  view.querySelectorAll('.wchip').forEach((b) => b.addEventListener('click', () => {
+    who = who === b.dataset.w ? '' : b.dataset.w;
+    view.querySelectorAll('.wchip').forEach((c) => { const on = c.dataset.w === who; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+    dropped.delete('age');
+    rerun();
+  }));
   $('#moodForm').addEventListener('submit', (e) => { e.preventDefault(); go(input.value); });
   view.querySelectorAll('#presets .chip').forEach((c) => c.addEventListener('click', () => { input.value = c.dataset.q; go(c.dataset.q); }));
   view.querySelectorAll('#modeSeg button').forEach((b) => b.addEventListener('click', () => {
@@ -591,7 +603,14 @@ function startVoice(input, go) {
 }
 
 // ---------- Title and mood search ----------
+// Criteria removed from the current sentence, and who is watching (memory only, never stored).
+const dropped = new Set();
+let droppedFor = '';
+let who = '';
+let moodRun = 0; // only the latest search may draw its results
+
 async function runTitle(q) {
+  moodRun++;
   lastTitle = q.trim();
   const out = $('#moodOut');
   if (!lastTitle || !out) return;
@@ -606,14 +625,19 @@ async function runMood(q) {
   lastQuery = q.trim();
   const out = $('#moodOut');
   if (!lastQuery || !out) return;
-  const mood = parseMood(lastQuery);
+  const run = ++moodRun;
+  if (droppedFor !== lastQuery) { dropped.clear(); droppedFor = lastQuery; }
+  const mood = picks.withCompany(dropCriteria(parseMood(lastQuery), dropped), who);
+  const typed = mood.type !== 'all'; // named in the sentence, so it can be removed
   // When the sentence names neither movie nor series, follow the Movies / Series / Both choice.
   if (mood.type === 'all') mood.type = store.getMediaType();
   const moods = mood.moods.map(moodLabel);
   // Buttons win over the sentence; otherwise "années 80" or "au Moyen Âge" in the sentence count.
   const chosen = getFilters();
+  const familyAge = chosen.age === 'any' && !dropped.has('age') && picks.COMPANY[who]?.age;
   const f = {
     ...chosen,
+    age: familyAge || chosen.age,
     release: chosen.release !== 'any' ? chosen.release : (mood.release || 'any'),
     era: chosen.era !== 'any' ? chosen.era : (mood.era || 'any'),
   };
@@ -677,6 +701,7 @@ async function runMood(q) {
       lists.forEach((list) => add(list, why));
     };
     await fetchPages(1, 2);
+    if (run !== moodRun) return;
 
     const profile = tasteProfile();
     const keep = keepFn();
@@ -688,33 +713,92 @@ async function runMood(q) {
       if (mood.type !== 'all') items = items.filter((it) => it.media_type === mood.type);
       if (ref) items = items.filter((it) => !(it.id === ref.id && it.media_type === ref.media_type));
       items = items.filter((it) => inRelease(it, f.release));
-      return sortItems(items.sort((a, b) => scoreItem(b, mood, profile) - scoreItem(a, mood, profile)), f.sort);
+      const score = (it) => scoreItem(it, mood, profile) + picks.companyBonus(it, who);
+      return sortItems(items.sort((a, b) => score(b) - score(a)), f.sort);
     };
     const take = (items) => { const sel = items.slice(0, 30); sel.forEach((it) => used.add(store.itemKey(it))); return sel; };
     const first = take(ranked());
     lastResults = first;
 
-    const summary = [
-      moods.length ? `${t('mood')} <b>${esc(moods.join(', '))}</b>` : '',
-      mood.similarTo ? (ref ? `${t('near')} <b>${esc(titleOf(ref))}</b> (${esc(year(ref))})` : esc(t('notFound')(mood.similarTo))) : '',
-      mood.type !== 'all' ? t('only')(mood.type) : '',
+    // What was understood, one removable tag per criterion.
+    const genreLabel = (g) => genreMaps(getLang()).movie[g] || genreMaps(getLang()).tv[g] || '';
+    const tags = [
+      ...mood.moods.map((l) => [`mood:${l}`, moodLabel(l)]),
+      ...[...mood.exclude].filter((g) => genreLabel(g) && !picks.COMPANY[who]?.exclude.includes(g)).map((g) => [`x:${g}`, t('without')(genreLabel(g))]),
+      mood.similarTo && ref ? ['similar', `${t('near')} ${titleOf(ref)} (${year(ref)})`] : null,
+      typed ? ['type', t('only')(mood.type)] : null,
+      mood.recent && f.release === 'any' ? ['recent', t('recent')] : null,
+      mood.classic ? ['classic', t('classic')] : null,
+      mood.short ? ['short', t('short')] : null,
+      f.release !== 'any' ? ['release', `${releaseLabel(f.release)}`] : null,
+      f.era !== 'any' ? ['era', t('eras')[f.era]] : null,
+      f.sort !== 'auto' ? ['sort', `${t('sortBy')} : ${sortLabel(f.sort)}`] : null,
+      f.runtime !== 'any' ? ['runtime', runtimeLabel(f.runtime)] : null,
+      f.age !== 'any' ? ['age', ageLabel(f.age)] : null,
+      f.price === 'free' ? ['price', t('freeOnly')] : null,
+      f.seen === 'hide' ? ['seen', t('noSeenSum')] : null,
+      f.price !== 'free' && store.getActive(api.getRegion()).length ? ['services', api.getProviders().map((id) => provName(id) || id).join(', ')] : null,
+    ].filter(Boolean);
+    const notes = [
+      mood.similarTo && !ref ? esc(t('notFound')(mood.similarTo)) : '',
       profile.count >= 3 ? `<i>${t('tasteBoost')}</i>` : '',
-      f.price === 'free' ? `<b>🆓 ${esc(t('freeOnly').toLowerCase())}</b>` : api.getProviders().length ? `${t('onWhere').toLowerCase()} <b>${esc(api.getProviders().map((id) => provName(id) || id).join(', '))}</b>` : '',
-      mood.recent && f.release === 'any' ? `<b>${t('recent')}</b>` : '', mood.classic ? `<b>${t('classic')}</b>` : '', mood.short ? `<b>${t('short')}</b>` : '',
-      f.release !== 'any' ? t('releasedIn')(esc(releaseLabel(f.release))) : '',
-      f.era !== 'any' ? t('setInSum')(esc(t('eras')[f.era])) : '',
-      f.sort !== 'auto' ? `${esc(t('sortBy').toLowerCase())} <b>${esc(sortLabel(f.sort).toLowerCase())}</b>` : '',
-      f.runtime !== 'any' ? `${esc(t('duration').toLowerCase())} <b>${esc(runtimeLabel(f.runtime))}</b>` : '',
-      f.age !== 'any' ? `${esc(t('ageT').toLowerCase())} <b>${esc(ageLabel(f.age))}</b>` : '',
-      f.seen === 'hide' ? esc(t('noSeenSum')) : '',
     ].filter(Boolean).join(' · ');
+    const header = `<div class="understood"><span class="hint">${t('understood')}</span>
+      ${tags.map(([k, l]) => `<button type="button" class="tag" data-drop="${esc(k)}" aria-label="${esc(t('removeTag')(l))}">${esc(l)} <span aria-hidden="true">×</span></button>`).join('')}
+      ${tags.length ? '' : `<span class="hint">${t('nothing')}.</span>`}${notes ? `<span class="hint">${notes}</span>` : ''}</div>`;
+
     // "Show more": first the rest of what was already found, then the next TMDB pages.
     const next = async (k) => {
       if (ranked().length < 30) await fetchPages(2 * k + 1, 2 * k + 2);
       return take(ranked());
     };
-    pagedGrid(out, first, next, (it) => ({ why: it._why }), `<p class="hint">${t('understood')} ${summary || t('nothing')}.</p>`);
-  } catch (e) { out.innerHTML = errorBox(e); }
+    out.innerHTML = `${header}<section class="three" aria-labelledby="threeH"></section><div class="all-res"></div>`;
+    const all = $('.all-res', out);
+    pagedGrid(all, first, next, (it) => ({ why: it._why }));
+
+    // Three titles not seen yet, with the reasons for each.
+    const candidates = first.filter((it) => store.getEntry(it)?.status !== 'seen');
+    const ctx = {
+      ref: ref ? titleOf(ref) : '',
+      moods: mood.moods.map((l) => ({ label: moodLabel(l), ...moodGenres(l) })),
+      who,
+      liked: profile.count >= 3 ? profile.liked : null,
+      free: f.price === 'free',
+      onServices: !!api.getProviders().length,
+      today,
+    };
+    const reasonText = ([k, v]) => ({
+      close: () => t('closeTo')(v), mood: () => t('fits')(v), towatch: () => t('whyList'), who: () => t('whyWho')[v],
+      taste: () => t('whyTaste'), rating: () => t('whyRating')(v), free: () => t('whyFree'), services: () => t('whyServices'), recent: () => t('whyRecent'),
+    })[k]();
+    const box = $('.three', out);
+    let offset = 0;
+    const drawThree = () => {
+      const list = store.getList();
+      const three = picks.takePicks(candidates, offset);
+      box.innerHTML = `<h3 id="threeH">${t('threeT')}</h3>
+        <div class="picks">${three.map((it) => card(it, { reasons: picks.reasons(it, { ...ctx, toWatch: list[store.itemKey(it)]?.status === 'towatch' }).map(reasonText) }, list)).join('')}</div>
+        <div class="three-row">${candidates.length > 3 ? `<button type="button" class="three-next">${t('threeMore')}</button>` : ''}
+          ${first.length > 3 ? `<button type="button" class="all-btn" aria-expanded="${!all.hidden}">${t('allResults')}</button>` : ''}</div>`;
+      $('.three-next', box)?.addEventListener('click', () => { offset = (offset + 3) % candidates.length; drawThree(); $('.three-next', box).focus(); });
+      $('.all-btn', box)?.addEventListener('click', () => { all.hidden = !all.hidden; $('.all-btn', box).setAttribute('aria-expanded', !all.hidden); });
+    };
+    all.hidden = candidates.length > 0;
+    if (candidates.length) drawThree(); else box.remove();
+
+    out.querySelectorAll('.tag').forEach((b) => b.addEventListener('click', async () => {
+      const k = b.dataset.drop;
+      if (['sort', 'runtime', 'price', 'seen'].includes(k) || (['release', 'era', 'age'].includes(k) && chosen[k] !== 'any')) {
+        store.setFilters({ ...getFilters(), [k]: k === 'sort' ? 'auto' : 'any' });
+        dropped.add(k); // the sentence or "who" must not bring it back
+      } else if (k === 'services') {
+        store.setActive(api.getRegion(), []); api.setProviders(store.effectiveProviders(api.getRegion()));
+      } else dropped.add(k);
+      bindFilterBar(() => runMood(lastQuery));
+      await runMood(lastQuery);
+      ($('#moodOut .tag') || $('#moodInput'))?.focus();
+    }));
+  } catch (e) { if (run === moodRun) out.innerHTML = errorBox(e); }
 }
 
 // ---------- Movie night with several people (see party.js) ----------
@@ -949,10 +1033,10 @@ function viewLists() {
   view.innerHTML = `
     <section class="toolbar">
       <h2>${t('library')}</h2>
-      <div class="seg">${[['towatch', `${t('toWatch')} (${count('towatch')})`], ['seen', `${t('seenP')} (${count('seen')})`], ['shows', `📺 ${t('showsTab')}`], ['taste', t('taste')], ['year', `📊 ${t('myYear')}`]].map(([v, l]) => `<button data-v="${v}" class="${v === listTab ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['towatch', `${t('toWatch')} (${count('towatch')})`], ['seen', `${t('seenP')} (${count('seen')})`], ['shows', `📺 ${t('showsTab')}`], ['custom', `🗂️ ${t('customTab')}`], ['people', `⭐ ${t('peopleTab')}`], ['taste', t('taste')], ['year', `📊 ${t('myYear')}`]].map(([v, l]) => `<button data-v="${v}" class="${v === listTab ? 'on' : ''}">${l}</button>`).join('')}</div>
     </section>
     ${['towatch', 'seen'].includes(listTab) && items.length ? `<div class="row list-share"><button type="button" id="shareList">🔗 ${t('shareList')}</button></div><div id="listShareBox"></div>` : ''}
-    <div id="listOut">${['taste', 'year', 'shows'].includes(listTab) ? '' : grid(items, (it) => ({ rating: it.rating }))}</div>`;
+    <div id="listOut">${['taste', 'year', 'shows', 'custom', 'people'].includes(listTab) ? '' : grid(items, (it) => ({ rating: it.rating }))}</div>`;
   view.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { listTab = b.dataset.v; viewLists(); }));
   $('#shareList')?.addEventListener('click', async () => {
     const box = $('#listShareBox');
@@ -964,6 +1048,37 @@ function viewLists() {
   if (listTab === 'taste') viewTaste(all);
   if (listTab === 'year') viewYear(all);
   if (listTab === 'shows') viewShows(all);
+  if (listTab === 'custom') viewCustom();
+  if (listTab === 'people') viewPeople();
+}
+
+function viewPeople() {
+  const people = Object.values(store.getPeople()).sort((a, b) => a.name.localeCompare(b.name));
+  $('#listOut').innerHTML = people.length
+    ? `<ul class="people">${people.map((p) => `<li><a class="btn" href="#person/${p.id}">${p.profile_path ? `<img src="${esc(`${api.IMG}w92${p.profile_path}`)}" alt="">` : ''}${esc(p.name)}</a></li>`).join('')}</ul>`
+    : `<p class="empty">${t('noPeople')}</p>`;
+}
+
+function viewCustom() {
+  const lists = store.getLists();
+  const out = $('#listOut');
+  out.innerHTML = lists.length ? lists.map((l) => `<section class="custom"><div class="toolbar"><h3>${esc(l.name)} (${Object.keys(l.items).length})</h3>
+      ${Object.keys(l.items).length ? `<button type="button" data-sharel="${esc(l.id)}">🔗 ${t('shareList')}</button>` : ''}
+      <button type="button" class="link" data-del="${esc(l.id)}">${t('deleteList')}</button></div>
+      <div class="sharebox-l"></div>${grid(Object.values(l.items))}</section>`).join('') : `<p class="empty">${t('noCustom')}</p>`;
+  out.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+    // Two presses: the first one asks for confirmation.
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('confirmDelete'); return; }
+    store.deleteList(b.dataset.del); viewLists();
+  }));
+  out.querySelectorAll('[data-sharel]').forEach((b) => b.addEventListener('click', async () => {
+    const box = b.closest('.custom').querySelector('.sharebox-l');
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    const items = Object.values(store.getLists().find((l) => l.id === b.dataset.sharel)?.items || {});
+    const url = listLink(location.origin + location.pathname, items); // titles only: no list name, no note
+    const how = await shareLink(url, 'Ciné‑Envie', t('shareListText')(Math.min(items.length, MAX_SHARED)));
+    if (how === 'copied' || how === 'qr') box.innerHTML = shareBox(url, how);
+  }));
 }
 
 // ---------- "My year": what was seen in a year ----------
@@ -1119,7 +1234,7 @@ function renderPush(msg = '') {
   if (!box) return;
   const topic = store.getPush();
   if (!topic) {
-    box.innerHTML = `<p class="hint">${t('pushHint')}</p><button type="button" id="pushOn">🔔 ${t('pushOn')}</button>`;
+    box.innerHTML = `<p class="hint">${t('pushHint')}</p><p class="hint">${t('pushNames')}</p><button type="button" id="pushOn">🔔 ${t('pushOn')}</button>`;
     $('#pushOn').addEventListener('click', () => { store.setPush(push.newTopic()); renderPush(); $('#pushTest')?.focus(); });
     return;
   }
@@ -1129,7 +1244,7 @@ function renderPush(msg = '') {
       <div class="qr">${qrSvg(url, { label: t('pushTitle') })}</div>
       <div><ol>${t('pushSteps').map((x) => `<li>${x}</li>`).join('')}</ol>
         <p class="hint">${t('pushTopic')} <code>${esc(topic)}</code></p>
-        <p class="warn" role="note">${t('pushPrivacy')}</p>
+        <p class="warn" role="note">${t('pushPrivacy')} ${t('pushNames')}</p>
         <div class="row"><button type="button" id="pushTest">${t('pushTest')}</button><button type="button" class="link" id="pushOff">${t('pushOff')}</button></div>
         <p class="hint" id="pushMsg" role="status">${esc(msg)}</p></div>
     </div>`;
@@ -1217,6 +1332,52 @@ async function openDetail(type, id, opts = {}) {
       <li><button type="button" class="person" data-person="${esc(c.id)}" aria-label="${esc(t('seePerson')(c.name))}">${c.profile_path ? `<img loading="lazy" src="${esc(`${api.IMG}w185${c.profile_path}`)}" alt="">` : `<span class="noface" aria-hidden="true">${esc(initials(c.name || '?'))}</span>`}
         <strong>${esc(c.name)}</strong>${c.character ? `<small>${esc(c.character)}</small>` : ''}</button></li>`).join('')}</ul>` : '';
     const director = (d.credits?.crew || []).find((c) => c.job === 'Director')?.name || (d.created_by || []).map((c) => c.name).join(', ');
+    const saga = type === 'movie' && d.belongs_to_collection ? await api.collection(d.belongs_to_collection.id).catch(() => null) : null;
+    const sagaBlock = () => {
+      const list = store.getList();
+      const info = saga && picks.sagaInfo(saga, id, (p) => list[store.itemKey(p)]?.status === 'seen');
+      if (!info) return '';
+      return `<section class="saga"><h3>${esc(info.name)}</h3>
+        ${info.missing ? `<p class="saga-missing">${esc(t('sagaMissing')(info.missing.n, info.missing.title))}</p>` : ''}
+        <ol>${info.parts.map((p) => `<li><button type="button" data-part="${esc(p.id)}" ${p.id === it.id ? 'aria-current="true"' : ''}>
+          <span class="num">${p.n}</span> <strong>${esc(p.title)}</strong>
+          <small>${esc(year(p)) || '—'}${p.seen ? ` · ✓ ${t('seen')}` : ''}${p.released ? '' : ` · ${t('soon')}`}</small></button></li>`).join('')}</ol></section>`;
+    };
+    const fmtDate = (ms) => new Intl.DateTimeFormat(intlLang(), { dateStyle: 'medium' }).format(new Date(ms));
+    // Viewings, custom lists and private note.
+    const mineBlock = (entry) => {
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const views = entry?.status === 'seen' ? `<section class="views"><h3>${t('viewingsT')}</h3>
+        ${entry.seenAt ? `<p class="hint">${esc(t('firstSeen')(fmtDate(entry.seenAt)))}</p>` : ''}
+        ${(entry.rewatches || []).length ? `<ul>${entry.rewatches.map((x) => `<li>${esc(t('rewatched')(fmtDate(x)))} <button type="button" class="link" data-unview="${x}" aria-label="${esc(t('removeTag')(fmtDate(x)))}">✕</button></li>`).join('')}</ul>` : ''}
+        <div class="row"><input type="date" id="viewDate" value="${today}" max="${today}" aria-label="${esc(t('rewatchDate'))}"><button type="button" id="addView">${t('addRewatch')}</button></div></section>` : '';
+      const lists = store.getLists();
+      const k = store.itemKey(it);
+      return `${views}<section class="mylists"><h3>${t('inMyLists')}</h3>
+          <div class="chips">${lists.map((l) => `<button type="button" class="chip ${l.items[k] ? 'on' : ''}" data-list="${esc(l.id)}" aria-pressed="${!!l.items[k]}">${esc(l.name)}</button>`).join('')}</div>
+          <form class="row" id="newList"><input id="listName" maxlength="60" placeholder="${esc(t('newListPh'))}" aria-label="${esc(t('newListPh'))}"><button>${t('createList')}</button></form></section>
+        <section class="note"><h3><label for="noteText">${t('noteT')}</label></h3>
+          <textarea id="noteText" rows="3" maxlength="${NOTE_MAX}">${esc(store.getNote(it))}</textarea>
+          <p class="hint">${t('noteHint')}</p></section>`;
+    };
+    const bindMine = () => {
+      $('#addView', dlg)?.addEventListener('click', () => {
+        const time = dayToTime($('#viewDate', dlg).value);
+        if (time && time <= Date.now() + 86400000) { store.setRewatch(it, time, true); render(); $('#addView', dlg).focus(); }
+      });
+      dlg.querySelectorAll('[data-unview]').forEach((b) => b.addEventListener('click', () => { store.setRewatch(it, Number(b.dataset.unview), false); render(); $('#addView', dlg)?.focus(); }));
+      dlg.querySelectorAll('[data-list]').forEach((b) => b.addEventListener('click', () => {
+        store.toggleInList(b.dataset.list, it); render(); $(`[data-list="${b.dataset.list}"]`, dlg)?.focus(); refreshBadges();
+      }));
+      $('#newList', dlg).addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = store.createList($('#listName', dlg).value);
+        if (!id) return;
+        store.toggleInList(id, it); render(); $(`[data-list="${id}"]`, dlg)?.focus(); refreshBadges();
+      });
+      $('#noteText', dlg).addEventListener('input', (e) => store.setNote(it, e.target.value)); // saved as you type
+    };
     const render = () => {
       const entry = store.getEntry(it);
       const st = entry?.status;
@@ -1254,6 +1415,8 @@ async function openDetail(type, id, opts = {}) {
               ${myRating ? `<button class="link" data-r="0">${t('clearRate')}</button>` : ''}
             </div>
             ${type === 'tv' ? trackBlock(it, d, entry) : ''}
+            ${mineBlock(entry)}
+            ${sagaBlock()}
             ${castBlock}
             <div class="row where"><h3>${t('whereIn')}</h3>${countrySelect('detailCountry')}</div>
             ${offers || `<p class="hint">${t('noOffer')}</p>`}
@@ -1276,6 +1439,9 @@ async function openDetail(type, id, opts = {}) {
         $('[data-trailer]', dlg)?.focus();
         if (playing) $('.player', dlg)?.scrollIntoView({ block: 'nearest' });
       });
+      dlg.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => {
+        if (Number(b.dataset.part) !== it.id) openDetail('movie', Number(b.dataset.part), opts);
+      }));
       dlg.querySelectorAll('[data-person]').forEach((b) => b.addEventListener('click', () => {
         dlg.close(); location.hash = `#person/${b.dataset.person}`;
       }));
@@ -1291,6 +1457,7 @@ async function openDetail(type, id, opts = {}) {
         if (how === 'copied' || how === 'qr') { shared = how; render(); $('[data-share]', dlg)?.focus(); }
       });
       $('[data-reroll]', dlg)?.addEventListener('click', () => opts.reroll());
+      bindMine();
       if (type === 'tv') bindTrack(dlg, it, d, () => { render(); refreshBadges(); });
       $('[data-more]', dlg).addEventListener('click', () => {
         dlg.close(); lastQuery = t('likeQ')(titleOf(d)); location.hash = '#mood'; route();
@@ -1449,12 +1616,20 @@ async function viewPerson(id) {
         <div>
           <h2>${esc(p.name)}</h2>
           ${life ? `<p class="hint">${esc(life)}</p>` : ''}
+          <div class="row follow-row"><button type="button" id="followPerson" aria-pressed="${!!store.getPeople()[p.id]}" class="${store.getPeople()[p.id] ? 'primary' : ''}">${store.getPeople()[p.id] ? t('following') : t('followPerson')}</button><span class="follow-hint">${t('followHint')}</span></div>
           ${bio ? (short === bio ? `<p class="bio">${esc(bio)}</p>` : `<p class="bio" id="bio">${esc(short)}</p><button type="button" class="link" id="bioMore">${t('readMore')}</button>`) : ''}
         </div>
       </section>
       <h3>${t('filmography')(all.length)}</h3>
       <div id="personOut"></div>`;
     $('#personBack').addEventListener('click', () => { if (history.length > 1) history.back(); else { location.hash = '#mood'; } });
+    $('#followPerson').addEventListener('click', (e) => {
+      const on = !store.getPeople()[p.id];
+      store.followPerson(p, on);
+      e.target.textContent = on ? t('following') : t('followPerson');
+      e.target.classList.toggle('primary', on); e.target.setAttribute('aria-pressed', on);
+      renderAlerts();
+    });
     $('#bioMore')?.addEventListener('click', (e) => { $('#bio').textContent = bio; e.target.remove(); });
     let k = 0;
     const page = (n) => all.slice(n * 30, n * 30 + 30);
@@ -1465,7 +1640,7 @@ async function viewPerson(id) {
 function refreshBadges() { if ((location.hash || '#mood') === '#lists') viewLists(); renderAlerts(); }
 
 // ---------- "To watch" alerts ----------
-const alertText = (a) => (a.kind === 'season' ? t('alertSeason')(a.title, a.n)
+const alertText = (a) => (a.kind === 'person' ? t('alertPerson')(a.name, a.title) : a.kind === 'season' ? t('alertSeason')(a.title, a.n)
   : a.kind === 'episode' ? t('alertEpisode')(a.title, epCode(a))
     : t('alertPlatform')(a.title, a.names.join(', ')));
 // Banner at the top of the Mood and My lists pages.
@@ -1514,6 +1689,15 @@ async function checkAlerts() {
           store.setSnap(k, cur);
         } catch { /* offline or title removed: try again later */ }
       }));
+    }
+    // New releases of followed people, each person at most once a day.
+    const people = Object.values(store.getPeople()).filter((p) => Date.now() - p.checked > 20 * 3600e3).slice(0, 20);
+    for (const p of people) {
+      try {
+        const works = newReleases((await api.person(p.id)).combined_credits, p);
+        works.forEach((w) => found.push({ kind: 'person', person: p.id, name: p.name, key: `person:${p.id}:${w.media_type}:${w.id}`, id: w.id, media_type: w.media_type, title: w.title || w.name, poster_path: w.poster_path }));
+        store.markPerson(p.id, works.map((w) => `${w.media_type}:${w.id}`));
+      } catch { /* offline: try again later */ }
     }
     store.addAlerts(found);
     // Also on the phone, through the ntfy app, when notifications are on.

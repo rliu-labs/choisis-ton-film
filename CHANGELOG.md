@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Follow an actor or director** from their page: an alert when a title of theirs is released after that day (My lists → ⭐ People). With phone notifications on, their name is sent unencrypted; the settings say so.
+- **Own lists** (My lists → 🗂️) and a **private note** per title. Notes are never in share links or QR transfers; they are in the export file.
+- **Rewatch dates** on seen titles.
+- **Three for tonight**: a mood search starts with three titles not seen yet, each with up to three reasons; "Three others" and "All results" follow.
+- **Removable tags** replace the "Here's what I understood" sentence.
+- **Who is watching?** (just me, two of us, family, friends) ranks the results; "Family" also leaves out horror, thrillers and war and asks TMDB for all-ages ratings. Kept in memory only.
+- **Sagas**: a movie page lists its TMDB collection in release order and points out the part you are missing (one more TMDB request).
 - **Pick for me** (🎲 on the Mood page): draws a title from the results on screen, the "To watch" list or popular titles on your services; "Another idea" draws again from the title page.
 - **More filters** in the filter panel (renamed "Filters"): length (≤ 1h30, ≤ 2h, over 2h, movies only), age rating (all ages, up to 12, up to 16, using the country's own ratings, US ratings elsewhere), **free only** (free services with or without ads, instead of your subscriptions) and hiding titles already seen.
 - **Not for me** on a title page hides it from suggestions (mood search, genres, trending, "Recommended for you", "Pick for me"); Settings → "Hidden titles" shows them again.
