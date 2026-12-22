@@ -69,6 +69,10 @@ Scrivi cosa ti va di vedere come lo diresti a un amico, **in italiano, inglese, 
 | 📥 **Importa da Letterboxd, IMDb, Trakt** | Recupera titoli visti, voti e watchlist dai loro file di esportazione (.zip di Letterboxd, .csv di IMDb, .json di Trakt): il profilo dei gusti funziona dal primo giorno. |
 | 📊 **Il mio anno** | Il tuo anno in film e serie: titoli visti, ore di film, voto medio, decennio preferito, titoli al mese, generi e preferiti. |
 | 🎟️ **Al cinema e prossimamente** | I film in sala e le prossime uscite al cinema nel tuo paese, accanto alle tendenze. |
+| 🏆 **Tre scelte per stasera** | Ogni ricerca inizia con tre titoli non visti, con i motivi; l'elenco completo è a un clic. |
+| 🏷️ **Etichette rimovibili** | Ciò che l'app ha capito appare in etichette: × per toglierne una. |
+| 👪 **Con chi?** | Da solo, in due, in famiglia o con amici. In famiglia solo titoli per tutti. La scelta non viene salvata. |
+| 🎞️ **Saghe in ordine** | La scheda di un film elenca la saga per data di uscita e il capitolo che ti manca. |
 
 ## Compatibile con ogni schermo
 

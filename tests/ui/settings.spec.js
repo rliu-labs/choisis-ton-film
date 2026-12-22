@@ -16,7 +16,7 @@ test('light and dark themes', async ({ page, shot }) => {
   await page.goto('./#mood');
   await page.locator('#presets .chip').nth(1).click();
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
-  await page.locator('#moodOut .hint').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.locator('#moodOut .understood').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await shot('12-mood-light');
 
   await page.locator('#moodOut .card').first().click();

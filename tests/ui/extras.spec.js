@@ -22,7 +22,7 @@ test('length, age and free filters reach TMDB', async ({ page, context, shot }, 
   expect(last.get('certification_country')).toBe('FR');
   expect(last.get('certification.lte')).toBe('U');
   expect(last.get('with_watch_providers')).toBeNull();
-  await expect(page.locator('#moodOut .hint').first()).toContainText('gratuit');
+  await expect(page.locator('#moodOut .understood')).toContainText(/gratuit/i);
   if (!isTv(testInfo)) await page.locator('#datePanel').scrollIntoViewIfNeeded();
   await shot('21-filters');
 });
@@ -48,7 +48,7 @@ test('"Not for me" and "Hide seen" remove titles from suggestions', async ({ pag
   await second.click();
   await dlg.locator('[data-s="seen"]').click();
   await dlg.locator('.close').click();
-  await expect(page.locator(`#moodOut .card[title="${seenName}"]`)).toHaveCount(1);
+  await expect(page.locator(`#moodOut .all-res .card[title="${seenName}"]`)).toHaveCount(1);
   await page.locator('#datePanel summary').click();
   await page.locator('.dchip[data-k="seen"][data-v="hide"]').click();
   await expect(page.locator('#moodOut .card').first()).toBeVisible();

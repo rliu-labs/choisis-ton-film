@@ -107,6 +107,11 @@ export async function details(type, id) {
   return tmdb(`/${type}/${id}`, { append_to_response: 'videos,watch/providers,credits', include_video_language: `${language.slice(0, 2)},en,null` });
 }
 
+// A saga: the movies of a TMDB collection.
+export async function collection(id) {
+  return tmdb(`/collection/${Number(id)}`);
+}
+
 export async function person(id) {
   return tmdb(`/person/${id}`, { append_to_response: 'combined_credits' });
 }

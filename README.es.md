@@ -69,6 +69,10 @@ Es una aplicación web instalable (PWA), sin servidor, sin cuenta y sin dependen
 | 📥 **Importar de Letterboxd, IMDb, Trakt** | Recupera tus vistos, notas y listas desde sus archivos de exportación (.zip de Letterboxd, .csv de IMDb, .json de Trakt): tu perfil de gustos funciona desde el primer día. |
 | 📊 **Mi año** | Tu año en películas y series: títulos vistos, horas de películas, nota media, década favorita, títulos por mes, géneros y favoritos. |
 | 🎟️ **En cines y próximamente** | Las películas en cartelera y los próximos estrenos en cines de tu país, junto a las tendencias. |
+| 🏆 **Tres opciones para esta noche** | Cada búsqueda empieza con tres títulos sin ver, con sus razones; la lista completa está a un clic. |
+| 🏷️ **Etiquetas que se quitan** | Lo que la app ha entendido aparece en etiquetas: pulsa × para quitar una. |
+| 👪 **¿Con quién?** | Solo, en pareja, en familia o con amigos. En familia, solo para todos los públicos. La elección no se guarda. |
+| 🎞️ **Sagas en orden** | La ficha de una película muestra su saga en orden de estreno y la parte que te falta. |
 
 ## Compatible con todas las pantallas
 

@@ -77,6 +77,7 @@ export function details(type, id, overrides = {}) {
     ...it,
     genres,
     tagline: 'Un titre inventé pour les tests.',
+    belongs_to_collection: type === 'movie' && (it.id === 111 || it.id === 104) ? { id: 900, name: 'Saga Fréquence' } : null,
     runtime: type === 'movie' ? 104 : undefined,
     number_of_seasons: type === 'tv' ? 2 : undefined,
     seasons: type === 'tv' ? [{ season_number: 0, air_date: '2020-01-01', episode_count: 2 }, { season_number: 1, air_date: '2021-01-01', episode_count: 8 }, { season_number: 2, air_date: '2023-01-01', episode_count: 6 }] : undefined,
@@ -165,6 +166,8 @@ export function tmdbAnswer(path, q, state = {}) {
     return page(pool.filter((it) => it.id !== Number(m[2])), 1);
   }
   if ((m = /^\/(movie|tv)\/(\d+)$/.exec(path))) return details(m[1], m[2], state.details?.[`${m[1]}:${m[2]}`]);
+  // A saga of two invented movies; 111 is the second part.
+  if (path === '/collection/900') return { id: 900, name: 'Saga Fréquence', parts: [MOVIES[10], MOVIES[3]] };
   if ((m = /^\/person\/(\d+)$/.exec(path))) return personData(m[1]);
   return null;
 }

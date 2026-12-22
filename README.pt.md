@@ -69,6 +69,10 @@ Escreves o que te apetece ver como dirias a um amigo, **em português, inglês, 
 | 📥 **Importar do Letterboxd, IMDb, Trakt** | Recupera vistos, notas e listas a partir dos ficheiros de exportação (.zip do Letterboxd, .csv do IMDb, .json do Trakt): o perfil de gostos funciona desde o primeiro dia. |
 | 📊 **O meu ano** | O teu ano em filmes e séries: títulos vistos, horas de filmes, nota média, década preferida, títulos por mês, géneros e favoritos. |
 | 🎟️ **No cinema e em breve** | Os filmes em exibição e as próximas estreias no cinema do teu país, ao lado das tendências. |
+| 🏆 **Três escolhas para esta noite** | Cada pesquisa começa com três títulos por ver, com as razões; a lista completa está a um clique. |
+| 🏷️ **Etiquetas removíveis** | O que a app percebeu aparece em etiquetas: × para retirar uma. |
+| 👪 **Com quem?** | Sozinho, a dois, em família ou com amigos. Em família, só para todos. A escolha nunca é guardada. |
+| 🎞️ **Sagas por ordem** | A ficha de um filme mostra a saga por data de estreia e a parte que te falta. |
 
 ## Compatível com todos os ecrãs
 

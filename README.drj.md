@@ -69,6 +69,10 @@ Hiya application web katinstalla (PWA), bla serveur, bla compte, bla dépendance
 | 📥 **Import Letterboxd, IMDb, Trakt** | Jib li chfti, les notes w les listes mn fichiers d export dyalhom (.zip Letterboxd, .csv IMDb, .json Trakt): le profil dyal dw9 kaykhdem mn nhar lowel. |
 | 📊 **3ami** | 3amk b les films w les séries: titres li chfti, swaye3 dyal films, note moyenne, decennie li kat3jbek, titres f kol chhar, genres w li 3jbouk ktar. |
 | 🎟️ **F cinéma w qrib** | Les films li kaydouzou daba w li ghadi ykhrjou f cinéma f bladek, 7da les tendances. |
+| 🏆 **3 ikhtiyarat l had lila** | Kol recherche katbda b 3 dyal l3anawin mazal ma cheftihom, m3a 3lach ; la liste kamla b clic wa7ed. |
+| 🏷️ **Étiquettes li kat7eyed** | Dakchi li fhmat l'appli kayban f étiquettes : × bach t7eyed wa7da. |
+| 👪 **M3a men ?** | Bo7di, joj, m3a l3a2ila wla s7ab. M3a l3a2ila ghir li mzyan l kolchi. Had l'ikhtiyar ma kaytsjjelch. |
+| 🎞️ **Sagas b tartib** | La fiche dyal film katbiyen la saga kamla w joz2 li mazal ma cheftih. |
 
 ## Katkhdem f ga3 les écrans
 

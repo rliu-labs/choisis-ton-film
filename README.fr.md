@@ -69,6 +69,10 @@ C'est une application web installable (PWA), sans serveur, sans compte, sans dé
 | 📥 **Import Letterboxd, IMDb, Trakt** | Récupère tes titres vus, notes et listes de suivi depuis leurs fichiers d'export (.zip Letterboxd, .csv IMDb, .json Trakt) : ton profil de goûts marche dès le premier jour. |
 | 📊 **Mon année** | Ton année en films et séries : titres vus, heures de films, note moyenne, décennie préférée, titres par mois, genres favoris et coups de cœur. |
 | 🎟️ **Au cinéma et bientôt** | Les films à l'affiche et les prochaines sorties en salle dans ton pays, à côté des tendances. |
+| 🏆 **Trois choix pour ce soir** | Chaque recherche par envie commence par trois titres pas encore vus, avec les raisons de chacun ; la liste complète reste à un clic. |
+| 🏷️ **Étiquettes retirables** | Ce que l'appli a compris s'affiche en étiquettes : un × pour en retirer une. |
+| 👪 **Avec qui ?** | Seul, à deux, en famille ou entre amis. En famille, les titres restent tous publics. Le choix n'est jamais enregistré. |
+| 🎞️ **Sagas dans l'ordre** | La fiche d'un film liste sa saga par date de sortie et signale le volet qui te manque. |
 
 ## Compatible avec tous les écrans
 

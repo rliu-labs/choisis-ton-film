@@ -69,6 +69,10 @@ Es ist eine installierbare Web-App (PWA) ohne Server, ohne Konto und ohne Abhän
 | 📥 **Import aus Letterboxd, IMDb, Trakt** | Übernimm gesehene Titel, Bewertungen und Watchlists aus deren Exportdateien (Letterboxd .zip, IMDb .csv, Trakt .json): dein Geschmacksprofil funktioniert ab dem ersten Tag. |
 | 📊 **Mein Jahr** | Dein Jahr in Filmen und Serien: gesehene Titel, Filmstunden, Durchschnittsnote, Lieblingsjahrzehnt, Titel pro Monat, Top-Genres und Favoriten. |
 | 🎟️ **Im Kino und demnächst** | Was gerade im Kino läuft und die nächsten Kinostarts in deinem Land, neben den Trends. |
+| 🏆 **Drei für heute Abend** | Jede Suche beginnt mit drei ungesehenen Titeln samt Begründung; die ganze Liste ist einen Klick entfernt. |
+| 🏷️ **Entfernbare Schlagwörter** | Was die App verstanden hat, steht als Schlagwörter da: × entfernt eines. |
+| 👪 **Mit wem?** | Allein, zu zweit, Familie oder Freunde. Familienabende bleiben bei Freigaben für alle. Die Wahl wird nie gespeichert. |
+| 🎞️ **Reihen in Folge** | Die Filmseite zeigt die Reihe nach Erscheinungsdatum und den Teil, der dir fehlt. |
 
 ## Läuft auf jedem Bildschirm
 

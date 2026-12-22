@@ -8,7 +8,7 @@
 // Each guest sends its whole vote list again after a few votes (latest one wins), so a lost or
 // repeated message does no harm and the relay sees few requests.
 
-import { seal, open, split, newSession } from './pair.js?v=25';
+import { seal, open, split, newSession } from './pair.js?v=26';
 
 const RELAY = 'https://ntfy.sh';
 
