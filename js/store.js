@@ -1,7 +1,7 @@
 // Local (browser) storage: language, country, TMDB key, "to watch" / "seen" lists, trending watch, alerts.
 const K = { push: 'cine.push', active: 'cine.activeProviders', providers: 'cine.providers', mediaType: 'cine.mediaType', lang: 'cine.lang', region: 'cine.region', key: 'cine.tmdbKey', list: 'cine.list', trend: 'cine.trendSeen', display: 'cine.display', theme: 'cine.theme', snaps: 'cine.watchSnaps', alerts: 'cine.alerts', filters: 'cine.filters', hidden: 'cine.hidden' };
 
-import { cleanNotes, cleanLists, cleanPeople, cleanItem, cleanRewatches, NOTE_MAX } from './library.js?v=26';
+import { cleanNotes, cleanLists, cleanPeople, cleanItem, cleanRewatches, NOTE_MAX } from './library.js?v=27';
 
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -18,8 +18,8 @@ export const setLang = (v) => localStorage.setItem(K.lang, v);
 // Display: 'auto' (detection), 'screen' (phone / computer) or 'tv'.
 export const getDisplay = () => (['auto', 'screen', 'tv'].includes(localStorage.getItem(K.display)) ? localStorage.getItem(K.display) : 'auto');
 export const setDisplay = (v) => localStorage.setItem(K.display, v);
-// Theme: 'auto' (follows the system), 'light' or 'dark'.
-export const getTheme = () => (['auto', 'light', 'dark'].includes(localStorage.getItem(K.theme)) ? localStorage.getItem(K.theme) : 'auto');
+// Theme: 'dark' (default), 'light' or 'auto' (follows the system).
+export const getTheme = () => (['auto', 'light', 'dark'].includes(localStorage.getItem(K.theme)) ? localStorage.getItem(K.theme) : 'dark');
 export const setTheme = (v) => localStorage.setItem(K.theme, v);
 export const getRegion = () => localStorage.getItem(K.region) || '';
 export const setRegion = (v) => localStorage.setItem(K.region, v);

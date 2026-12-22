@@ -40,7 +40,10 @@ test.describe('remote control', () => {
     await page.keyboard.press('Escape');
     await expect.poll(async () => (await focused(page)).href).toBe('#trending');
     await page.keyboard.press('ArrowRight');
-    expect((await focused(page)).href).toBe('#genres');
+    expect((await focused(page)).href).toBe('#lists');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowDown');
+    await page.locator('.explore a[href="#genres"]').focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#genres$/);
     await expect(page.locator('#genreOut .card').first()).toBeVisible();

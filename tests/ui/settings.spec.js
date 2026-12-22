@@ -9,12 +9,13 @@ test('light and dark themes', async ({ page, shot }) => {
 
   await page.locator('#themeSeg [data-t="light"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f4f4f8');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f7f6f3');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).not.toBe('rgb(20, 20, 28)');
+  expect(bg).not.toBe('rgb(10, 10, 13)');
 
   await page.goto('./#mood');
-  await page.locator('#presets .chip').nth(1).click();
+  await page.locator('#moodInput').fill('une comédie');
+  await page.locator('#moodInput').press('Enter');
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
   await page.locator('#moodOut .understood').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await shot('12-mood-light');
@@ -59,6 +60,6 @@ test('language menu switches the interface', async ({ page }) => {
   await page.goto('./#mood');
   await page.locator('.lm-btn').click();
   await page.locator('.lm-list [data-lang="en"]').click();
-  await expect(page.locator('nav a[href="#trending"]')).toHaveText('Trending');
+  await expect(page.locator('nav a[href="#trending"]')).toHaveText('Explore');
   await expect(page.locator('html')).toHaveAttribute('lang', /en/);
 });

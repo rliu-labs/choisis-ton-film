@@ -1,12 +1,10 @@
 // Main screens: mood search (presets, typing, title search, voice), trending, genres and lists.
-import { test, expect, isTv } from './fixtures.js';
+import { test, expect, isTv, openFilters } from './fixtures.js';
 
 test('mood search from a preset shows a poster grid', async ({ page, shot }, testInfo) => {
   await page.goto('./#mood');
   await expect(page.locator('#moodInput')).toBeVisible();
-  await expect(page.locator('#presets .chip').first()).toBeVisible();
-  // The service chips (Netflix, Prime Video, Disney+) come from the mocked provider list.
-  await expect(page.locator('#filterBox .pchip img').first()).toBeVisible();
+  await expect(page.locator('#tonight .card')).toHaveCount(3);
   await shot('01-mood-home');
 
   if (isTv(testInfo)) {
@@ -14,7 +12,15 @@ test('mood search from a preset shows a poster grid', async ({ page, shot }, tes
     await expect(page.locator('#presets .chip').first()).toBeFocused();
     await page.keyboard.press('Enter');
   } else {
-    await page.locator('#presets .chip').first().click();
+    // The service chips (Netflix, Prime Video, Disney+) come from the mocked provider list.
+    await openFilters(page, 'services');
+    await expect(page.locator('#filterBox .pchip img').first()).toBeVisible();
+    await openFilters(page, 'type');
+    await expect(page.locator('#fp-services')).toBeHidden(); // one panel at a time
+    await page.locator('[data-panel="type"]').click();
+    // Clicking the empty field lists the examples.
+    await page.locator('#moodInput').click();
+    await page.locator('#sugg .sg').first().click();
   }
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
   expect(await page.locator('#moodOut .card').count()).toBeGreaterThan(5);

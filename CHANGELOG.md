@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **New name: Choisis Ton Film** (was Ciné‑Envie). The repository and the site address change with it: `rliu-labs.github.io/choisis-ton-film`. Saved data is kept (same storage keys, same origin); an app installed on an iPhone has its own storage, so export the lists first and install again.
+- **New "dark theatre" design** on phones, computers and TVs: deep black, a single amber accent, light headings, no decorative emojis. Dark is now the default theme; Light and Auto stay in the settings.
+- **Home page**: the question and the search field first, then **three picks for tonight** (they change every evening; "Three others" goes on) and **my list** at the bottom. The picks use the chosen type, services, filters and company; tastes and lists are only applied in the browser.
+- Type, services and filters are folded into one line of links; the example sentences appear when the empty search field is clicked (on a TV they stay on the page).
+- **Menu**: Mood, Explore (trending and genres), My lists, Settings; at the bottom of the screen on phones.
+- **Title page**: "Where to watch" is one line near the top that unfolds, the trailer is the main button, and lists, note, similar ideas and "Not for me" are under "More…".
+- Fixed: a title opened again right after closing another could stay empty.
 - **Follow an actor or director** from their page: an alert when a title of theirs is released after that day (My lists → ⭐ People). With phone notifications on, their name is sent unencrypted; the settings say so.
 - **Own lists** (My lists → 🗂️) and a **private note** per title. Notes are never in share links or QR transfers; they are in the export file.
 - **Rewatch dates** on seen titles.

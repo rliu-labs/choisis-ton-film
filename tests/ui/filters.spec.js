@@ -1,5 +1,5 @@
 // "Date and era" panel: sort, release period and era the story takes place in (mood search and genres).
-import { test, expect, isTv } from './fixtures.js';
+import { test, expect, isTv, openFilters } from './fixtures.js';
 
 const discoverCalls = (context) => context.tmdbCalls.urls.filter((u) => u.pathname.endsWith('/discover/movie'));
 
@@ -9,10 +9,10 @@ test('era and date sort narrow the mood search', async ({ page, context, shot },
   await page.locator('#moodInput').press('Enter');
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
 
-  const panel = page.locator('#datePanel');
-  await panel.locator('summary').click();
+  const panel = page.locator('#fp-filters');
+  await openFilters(page);
   await page.locator('.dchip[data-k="era"][data-v="future"]').click();
-  await expect(page.locator('#datePanel .dcount')).toHaveText('1');
+  await expect(page.locator('#filterBox .dcount')).toHaveText('1');
   await expect(page.locator('#moodOut .understood')).toContainText('Futur');
   // Only the mocked titles tagged with a "future" keyword are left.
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
@@ -22,7 +22,7 @@ test('era and date sort narrow the mood search', async ({ page, context, shot },
   expect(last.searchParams.get('with_keywords')).toContain('2964');
 
   await page.locator('.dchip[data-k="sort"][data-v="newest"]').click();
-  await expect(page.locator('#datePanel .dcount')).toHaveText('2');
+  await expect(page.locator('#filterBox .dcount')).toHaveText('2');
   await expect.poll(() => discoverCalls(context).at(-1).searchParams.get('sort_by')).toBe('primary_release_date.desc');
   // Newest first: release years never go up.
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
@@ -33,10 +33,10 @@ test('era and date sort narrow the mood search', async ({ page, context, shot },
 
   // Kept after a reload, then reset.
   await page.reload();
-  await expect(page.locator('#datePanel .dcount')).toHaveText('2');
-  await page.locator('#datePanel summary').click();
+  await expect(page.locator('#filterBox .dcount')).toHaveText('2');
+  await openFilters(page);
   await page.locator('.dreset').click();
-  await expect(page.locator('#datePanel .dcount')).toHaveCount(0);
+  await expect(page.locator('#filterBox .dcount')).toHaveCount(0);
 });
 
 test('a decade in the sentence filters the release dates', async ({ page, context }) => {

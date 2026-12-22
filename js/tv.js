@@ -101,11 +101,11 @@ function move(dir) {
 // First useful element of a screen: a poster if the grid is loaded, otherwise the first content button.
 function firstTarget() {
   const s = scope();
-  if (s !== document.body) return candidates(s).find((el) => !el.classList.contains('close')) || candidates(s)[0];
+  if (s !== document.body) return candidates(s).find((el) => el.closest('.actions')) || candidates(s).find((el) => !el.classList.contains('close')) || candidates(s)[0];
   const view = document.getElementById('view');
   const c = candidates(view);
-  // A poster if the grid is there; otherwise, on the Mood page, the first preset (nothing to type).
-  return c.find((el) => el.classList.contains('card')) || c.find((el) => el.matches('#presets .chip')) || c[0] || candidates()[0];
+  // A poster if the grid is there; on the home page, the first preset (nothing to type).
+  return c.find((el) => el.classList.contains('card') && !el.closest('.home')) || c.find((el) => el.matches('#presets .chip')) || c[0] || candidates()[0];
 }
 
 function back() {
@@ -114,7 +114,7 @@ function back() {
   const lm = document.querySelector('.lm-list:not([hidden])');
   if (lm) { document.querySelector('.lm-btn')?.click(); return; }
   // In the content: go up to the menu; already in the menu: previous page.
-  const navOn = document.querySelector('nav a.on') || document.querySelector('nav a');
+  const navOn = document.querySelector('header nav a.on') || document.querySelector('header nav a');
   if (document.activeElement && !document.activeElement.closest('header') && navOn) focusEl(navOn);
   else if (history.length > 1) history.back();
 }
@@ -165,7 +165,11 @@ function signature(el) {
   return null;
 }
 
-const auto = (el) => { if (el) { el.focus({ preventScroll: true }); autoFocused = el; } };
+const auto = (el) => {
+  if (!el) return;
+  el.focus({ preventScroll: true }); autoFocused = el;
+  if (el.closest('dialog')) el.scrollIntoView({ block: 'nearest' }); // the first action can be below the picture
+};
 
 // After each screen change (or grid load), put the focus back on something visible.
 function ensureFocus() {

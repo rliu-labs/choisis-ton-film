@@ -19,14 +19,16 @@ test('title page: add to list, rate, change country', async ({ page, shot }, tes
   const dlg = page.locator('#detail');
   await expect(dlg.locator('h2')).toContainText('Le Dîner des Malins');
   await expect(dlg.locator('.backdrop')).toBeVisible();
-  await expect(dlg.locator('.prov img').first()).toBeVisible();
+  await expect(dlg.locator('.where summary')).toContainText('Netflix');
   await shot('07-detail');
+  await dlg.locator('.where summary').click();
+  await expect(dlg.locator('.prov img').first()).toBeVisible();
 
   await dlg.locator('[data-s="towatch"]').click();
-  await expect(dlg.locator('[data-s="towatch"]')).toHaveClass(/primary/);
+  await expect(dlg.locator('[data-s="towatch"]')).toHaveAttribute('aria-pressed', 'true');
   await dlg.locator('.star[data-r="4"]').click();
   await expect(dlg.locator('.star.on')).toHaveCount(4);
-  await expect(dlg.locator('[data-s="seen"]')).toHaveClass(/primary/); // rating marks it as seen
+  await expect(dlg.locator('[data-s="seen"]')).toHaveAttribute('aria-pressed', 'true'); // rating marks it as seen
 
   await dlg.locator('#detailCountry').selectOption('BE');
   await expect(dlg.locator('.prov img[alt="Prime Video"]')).toBeVisible();

@@ -1,5 +1,5 @@
 {
-  "name": "cine-envie",
+  "name": "choisis-ton-film",
   "version": "0.16.0",
   "private": true,
   "description": "PWA that recommends movies and series matching your mood (TMDB API).",

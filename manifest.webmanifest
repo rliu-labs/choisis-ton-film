@@ -1,13 +1,13 @@
 {
-  "name": "Ciné-Envie",
-  "short_name": "Ciné-Envie",
+  "name": "Choisis Ton Film",
+  "short_name": "Choisis Ton Film",
   "description": "Movie and series recommendations that match your mood, with trending titles and a watchlist.",
   "lang": "en",
   "start_url": "./#mood",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#14141c",
-  "theme_color": "#14141c",
+  "background_color": "#0a0a0d",
+  "theme_color": "#0a0a0d",
   "icons": [
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

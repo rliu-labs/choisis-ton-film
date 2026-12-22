@@ -1,30 +1,26 @@
-import { parseMood, scoreItem, genreMaps, buildProfile, moodGenres, dropCriteria } from './mood.js?v=26';
-import * as picks from './picks.js?v=26';
-import { newReleases, dayToTime, NOTE_MAX } from './library.js?v=26';
-import * as api from './tmdb.js?v=26';
-import * as store from './store.js?v=26';
-import { resolveTv, setTv, isTv } from './tv.js?v=26';
-import { qrSvg } from './qr.js?v=26';
-import * as pair from './pair.js?v=26';
-import * as alerts from './alerts.js?v=26';
-import * as party from './party.js?v=26';
-import * as push from './push.js?v=26';
-import { seriesState, nextEpisode, epCode } from './series.js?v=26';
-import { ERA_KEYS, RELEASES, SORTS, RUNTIMES, AGES, cleanFilters, activeCount, needsDiscover, discoverParams, inRelease, sortItems } from './filters.js?v=26';
-import { readFile, mergeRows, resolve as resolveImport, unzip } from './importers.js?v=26';
-import { yearStats, seenYears, missingRuntime } from './review.js?v=26';
-import { titleLink, parseTitle, listLink, parseList, pickRandom, MAX_SHARED } from './share.js?v=26';
-import { intlLang, t, getLang, setLang, LANGS, moodLabel, DEFAULT_LANG, guessCountry, countryOptions, countryName } from './i18n.js?v=26';
+import { parseMood, scoreItem, genreMaps, buildProfile, moodGenres, dropCriteria } from './mood.js?v=27';
+import * as picks from './picks.js?v=27';
+import { newReleases, dayToTime, NOTE_MAX } from './library.js?v=27';
+import * as api from './tmdb.js?v=27';
+import * as store from './store.js?v=27';
+import { resolveTv, setTv, isTv } from './tv.js?v=27';
+import { qrSvg } from './qr.js?v=27';
+import * as pair from './pair.js?v=27';
+import * as alerts from './alerts.js?v=27';
+import * as party from './party.js?v=27';
+import * as push from './push.js?v=27';
+import { seriesState, nextEpisode, epCode } from './series.js?v=27';
+import { ERA_KEYS, RELEASES, SORTS, RUNTIMES, AGES, cleanFilters, activeCount, needsDiscover, discoverParams, inRelease, sortItems } from './filters.js?v=27';
+import { readFile, mergeRows, resolve as resolveImport, unzip } from './importers.js?v=27';
+import { yearStats, seenYears, missingRuntime } from './review.js?v=27';
+import { titleLink, parseTitle, listLink, parseList, pickRandom, MAX_SHARED } from './share.js?v=27';
+import { intlLang, t, getLang, setLang, LANGS, moodLabel, DEFAULT_LANG, guessCountry, countryOptions, countryName } from './i18n.js?v=27';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const year = (it) => (it.release_date || it.first_air_date || it.date || '').slice(0, 4);
 const titleOf = (it) => it.title || it.name || '';
-const genreName = (it, g) => {
-  const m = genreMaps(getLang());
-  return (it.media_type === 'tv' ? m.tv : m.movie)[g] || m.movie[g] || m.tv[g];
-};
 
 // ---------- Language and country ----------
 const langs = typeof navigator !== 'undefined' ? [...(navigator.languages || [navigator.language || ''])] : [];
@@ -32,9 +28,9 @@ function applyLocale() {
   setLang(store.getLang() || DEFAULT_LANG); // English for a new user, otherwise the saved choice
   api.setLocale(getLang(), store.getRegion() || guessCountry(langs));
   api.setProviders(store.effectiveProviders(api.getRegion()));
-  document.querySelectorAll('nav a').forEach((a, i) => { if (t('nav')[i]) a.textContent = t('nav')[i]; });
-  const gear = $('nav a[href="#settings"]');
-  if (gear) { gear.textContent = '⚙︎'; gear.setAttribute('aria-label', t('settings')); }
+  document.querySelectorAll('header nav a').forEach((a, i) => { if (t('nav')[i]) a.textContent = t('nav')[i]; });
+  const last = $('nav a[href="#settings"]');
+  if (last) last.textContent = t('settings');
   renderFooter();
   renderLangMenu();
 }
@@ -45,7 +41,7 @@ function applyTheme() {
   if (th === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.dataset.theme = th;
   const dark = th === 'dark' || (th === 'auto' && (darkQuery ? darkQuery.matches : true));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#14141c' : '#f4f4f8');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a0a0d' : '#f7f6f3');
 }
 darkQuery?.addEventListener?.('change', applyTheme);
 
@@ -153,26 +149,23 @@ function card(it, extra = {}, list = store.getList()) {
     entry?.status === 'seen' ? `<span class="badge seen">${t('seen')}</span>` : '',
     entry?.status === 'towatch' ? `<span class="badge towatch">${t('toWatch')}</span>` : '',
   ].join('');
-  const genres = (it.genre_ids || []).slice(0, 2).map((g) => genreName(it, g)).filter(Boolean).join(' · ');
   return `
     <button class="card" data-type="${esc(it.media_type)}" data-id="${esc(it.id)}" title="${esc(titleOf(it))}">
       <div class="poster">${poster ? `<img loading="lazy" src="${esc(poster)}" alt="">` : `<div class="noimg">${esc(titleOf(it))}</div>`}
         <div class="badges">${badges}</div>
-        ${it.vote_average ? `<span class="score">★ ${Number(it.vote_average).toFixed(1)}</span>` : ''}
       </div>
       <div class="meta">
         <strong>${esc(titleOf(it))}</strong>
-        <small>${it.media_type === 'tv' ? t('tv') : t('movie')} · ${esc(year(it)) || '—'}${genres ? ` · ${esc(genres)}` : ''}</small>
+        <small>${it.media_type === 'tv' ? t('tv') : t('movie')} · ${esc(year(it)) || '—'}${it.vote_average ? ` · ★\u00a0${Number(it.vote_average).toFixed(1)}` : ''}</small>
         ${extra.why ? `<small class="why">${esc(extra.why)}</small>` : ''}
-        ${extra.reasons?.length ? extra.reasons.map((r) => `<small class="why reason">✓ ${esc(r)}</small>`).join('') : ''}
+        ${extra.reasons?.length ? `<small class="why reason">${esc(extra.reasons.join(' · '))}</small>` : ''}
         ${extra.rating ? `<small class="mine">${'★'.repeat(extra.rating)}${'☆'.repeat(5 - extra.rating)}</small>` : ''}
       </div>
     </button>`;
 }
 
-function grid(items, extraFn = () => ({})) {
+function grid(items, extraFn = () => ({}), list = store.getList()) {
   if (!items.length) return `<p class="empty">${t('empty')}</p>`;
-  const list = store.getList();
   return `<div class="grid">${items.map((it) => card(it, extraFn(it), list)).join('')}</div>`;
 }
 
@@ -271,7 +264,7 @@ function startReceive() {
 
 // Page opened by scanning the QR code: sends the key, settings and (optionally) the lists.
 function viewPair(s) {
-  document.querySelectorAll('nav a').forEach((a) => a.classList.remove('on'));
+  document.querySelectorAll('header nav a').forEach((a) => a.classList.remove('on'));
   const n = Object.keys(store.getList()).length;
   if (!store.getKey()) {
     view.innerHTML = `<section class="panel"><h2>${t('sendTitle')}</h2><p>${t('sendNoKey')}</p><a class="btn" href="#mood">${t('close')}</a></section>`;
@@ -337,21 +330,29 @@ function filterBar() {
   const sel = new Set(store.getActive(region).filter((id) => mine.includes(id)));
   const chips = mine.map((id) => ({ id, name: provName(id), logo: providerNames.get(id)?.logo })).filter((p) => p.name);
   const chip = (p) => `<button type="button" class="pchip ${sel.has(p.id) ? 'on' : ''}" data-p="${p.id}" aria-pressed="${sel.has(p.id)}">${p.logo ? `<img src="${esc(`${api.IMG}w92${p.logo}`)}" alt="">` : ''}${esc(p.name)}</button>`;
+  const f = getFilters();
+  const n = activeCount(f);
+  const typeText = { movie: t('movies'), tv: t('series'), all: t('typeBoth') }[type];
+  const picked = mine.filter((id) => sel.has(id));
+  const servicesText = f.price === 'free' ? t('freeOnly') : !mine.length ? t('allPlatforms')
+    : picked.length && picked.length <= 2 ? picked.map((id) => provName(id) || id).join(', ') : t('myServices')(picked.length || mine.length);
+  // One quiet line of links; each opens its choices underneath (one at a time).
+  const link = (key, label) => `<button type="button" class="tlink" data-panel="${key}" aria-expanded="${openPanel === key}" aria-controls="fp-${key}">${label}</button>`;
   return `
-    <div class="filters">
-      <div class="frow"><span class="flabel">${t('lookFor')}</span>
-        <div class="fchips" role="group">${[['movie', `🎬 ${t('movies')}`], ['tv', `📺 ${t('series')}`], ['all', t('both')]].map(([v, l]) => `<button type="button" class="tchip ${v === type ? 'on' : ''}" data-v="${v}" aria-pressed="${v === type}">${l}</button>`).join('')}</div>
+    <div class="fline">${link('type', esc(typeText))}<i aria-hidden="true">·</i>${link('services', esc(servicesText))}<i aria-hidden="true">·</i>${link('filters', `${t('filtersT')}${n ? ` <span class="dcount">${n}</span>` : ''}`)}</div>
+    <div class="fpanel" id="fp-type" ${openPanel === 'type' ? '' : 'hidden'}>
+      <div class="fchips" role="group" aria-label="${esc(t('lookFor'))}">${[['movie', t('movies')], ['tv', t('series')], ['all', t('both')]].map(([v, l]) => `<button type="button" class="tchip ${v === type ? 'on' : ''}" data-v="${v}" aria-pressed="${v === type}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="fpanel" id="fp-services" ${openPanel === 'services' ? '' : 'hidden'}>
+      <div class="fchips" role="group" aria-label="${esc(t('onWhere'))}">
+        <button type="button" class="pchip ${sel.size ? '' : 'on'}" data-p="all" aria-pressed="${!sel.size}">${t('allShort')}</button>
+        ${chips.map(chip).join('')}
+        <a class="more" href="#settings">${t('addPlatform')}</a>
       </div>
-      <div class="frow"><span class="flabel">${t('onWhere')}</span>
-        <div class="fchips" role="group">
-          <button type="button" class="pchip ${sel.size ? '' : 'on'}" data-p="all" aria-pressed="${!sel.size}">${t('allShort')}</button>
-          ${chips.map(chip).join('')}
-          <a class="more" href="#settings">${t('addPlatform')}</a>
-        </div>
-      </div>
-      ${datePanel()}
-    </div>`;
+    </div>
+    <div class="fpanel" id="fp-filters" ${openPanel === 'filters' ? '' : 'hidden'}>${filterRows()}</div>`;
 }
+let openPanel = ''; // 'type', 'services' or 'filters'
 
 // ---------- "Date and era" panel: sort, release period, era the story takes place in ----------
 let datePanelOpen = false;
@@ -367,37 +368,41 @@ const runtimeLabel = (k) => ({ 90: t('rt90'), 120: t('rt120'), long: t('rtLong')
 const ageLabel = (k) => (k === 'kids' ? t('ageKids') : t('ageUpTo')(Number(k)));
 const releaseLabel = (k) => (k === 'recent' ? t('recentR') : k === 'old' ? t('before1970') : t('decade')(Number(k)));
 const sortLabel = (k) => ({ auto: t('sortAuto'), newest: t('newest'), oldest: t('oldest'), rating: t('topRated') })[k];
-function datePanel(autoLabel = t('sortAuto')) {
+function filterRows(autoLabel = t('sortAuto')) {
   const f = getFilters();
-  const n = activeCount(f);
   const row = (key, label, opts) => `
       <div class="frow"><span class="flabel">${label}</span>
         <div class="fchips" role="group" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button type="button" class="dchip ${f[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${f[key] === v}">${esc(l)}</button>`).join('')}</div>
       </div>`;
   return `
-    <details class="dpanel" id="datePanel" ${datePanelOpen ? 'open' : ''}>
-      <summary>🎚️ ${t('filtersT')}${n ? ` <span class="dcount">${n}</span>` : ''}</summary>
       ${row('sort', t('sortBy'), SORTS.map((k) => [k, k === 'auto' ? autoLabel : sortLabel(k)]))}
       ${row('release', t('released'), [['any', t('allShort')], ...RELEASES.map((k) => [k, releaseLabel(k)])])}
       ${row('era', t('setIn'), [['any', t('allShort')], ...ERA_KEYS.map((k) => [k, t('eras')[k]])])}
       ${row('runtime', t('duration'), [['any', t('allShort')], ...RUNTIMES.map((k) => [k, runtimeLabel(k)])])}
       ${row('age', t('ageT'), [['any', t('allShort')], ...AGES.map((k) => [k, ageLabel(k)])])}
-      ${row('price', t('priceT'), [['any', t('priceMine')], ['free', `🆓 ${t('freeOnly')}`]])}
+      ${row('price', t('priceT'), [['any', t('priceMine')], ['free', t('freeOnly')]])}
       ${row('seen', t('seenRow'), [['any', t('showSeen')], ['hide', t('hideSeen')]])}
-      ${n ? `<button type="button" class="dreset link">${t('resetFilters')}</button>` : ''}
+      ${activeCount(f) ? `<button type="button" class="dreset link">${t('resetFilters')}</button>` : ''}`;
+}
+// The same rows folded under a "Filters" line (genres page).
+function datePanel(autoLabel) {
+  const n = activeCount(getFilters());
+  return `
+    <details class="dpanel" id="datePanel" ${datePanelOpen ? 'open' : ''}>
+      <summary>${t('filtersT')}${n ? ` <span class="dcount">${n}</span>` : ''}</summary>
+      ${filterRows(autoLabel)}
     </details>`;
 }
-// Binds the panel inside `box`; `onChange` reruns the search, then `redraw` redraws the panel.
+// Binds the filter rows inside `box`; `onChange` reruns the search, then `redraw` redraws the panel.
 function bindDatePanel(box, redraw, onChange) {
   const panel = box.querySelector('#datePanel');
-  if (!panel) return;
-  panel.addEventListener('toggle', () => { datePanelOpen = panel.open; });
-  panel.querySelectorAll('.dchip').forEach((b) => b.addEventListener('click', () => {
+  panel?.addEventListener('toggle', () => { datePanelOpen = panel.open; });
+  box.querySelectorAll('.dchip').forEach((b) => b.addEventListener('click', () => {
     store.setFilters({ ...getFilters(), [b.dataset.k]: b.dataset.v });
     onChange(); redraw(); $(`.dchip[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)?.focus();
   }));
-  panel.querySelector('.dreset')?.addEventListener('click', () => {
-    store.setFilters({}); onChange(); redraw(); $('#datePanel summary')?.focus();
+  box.querySelector('.dreset')?.addEventListener('click', () => {
+    store.setFilters({}); onChange(); redraw(); $('#datePanel summary, [data-panel="filters"]')?.focus();
   });
 }
 
@@ -405,8 +410,15 @@ function bindFilterBar(onChange) {
   const box = $('#filterBox');
   box.innerHTML = filterBar();
   bindDatePanel(box, () => bindFilterBar(onChange), onChange);
+  box.querySelectorAll('[data-panel]').forEach((b) => b.addEventListener('click', () => {
+    openPanel = openPanel === b.dataset.panel ? '' : b.dataset.panel;
+    box.querySelectorAll('[data-panel]').forEach((x) => {
+      const on = x.dataset.panel === openPanel;
+      x.setAttribute('aria-expanded', on); $(`#fp-${x.dataset.panel}`, box).hidden = !on;
+    });
+  }));
   box.querySelectorAll('.tchip').forEach((b) => b.addEventListener('click', () => {
-    store.setMediaType(b.dataset.v); bindFilterBar(onChange); onChange();
+    store.setMediaType(b.dataset.v); bindFilterBar(onChange); $(`.tchip[data-v="${b.dataset.v}"]`)?.focus(); onChange();
   }));
   box.querySelectorAll('.pchip').forEach((b) => b.addEventListener('click', () => {
     const region = api.getRegion();
@@ -418,7 +430,7 @@ function bindFilterBar(onChange) {
       next = [...sel];
     }
     store.setActive(region, next); api.setProviders(store.effectiveProviders(region));
-    bindFilterBar(onChange); onChange();
+    bindFilterBar(onChange); $(`.pchip[data-p="${b.dataset.p}"]`)?.focus(); onChange();
   }));
 }
 
@@ -429,32 +441,36 @@ const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.w
 const SPEECH_LANG = { en: 'en-US', fr: 'fr-FR', es: 'es-ES', de: 'de-DE', it: 'it-IT', pt: 'pt-PT', ary: 'fr-FR' };
 const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+const MIC = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+
 async function viewMood() {
-  const presets = t('presets');
   const isTitle = searchMode === 'title';
   view.innerHTML = `
     <section class="hero">
       <h2>${t('ask')}</h2>
-      <div id="filterBox"></div>
-      <div class="seg modes" id="modeSeg" role="group" aria-label="${esc(t('find'))}">${[['mood', `✨ ${t('byMood')}`], ['title', `🔎 ${t('byTitle')}`]].map(([v, l]) => `<button type="button" data-m="${v}" class="${v === searchMode ? 'on' : ''}" aria-pressed="${v === searchMode}">${l}</button>`).join('')}</div>
-      <form id="moodForm" class="row searchrow" autocomplete="off">
+      <div class="seg modes" id="modeSeg" role="group" aria-label="${esc(t('find'))}">${[['mood', t('byMood')], ['title', t('byTitle')]].map(([v, l]) => `<button type="button" data-m="${v}" class="${v === searchMode ? 'on' : ''}" aria-pressed="${v === searchMode}">${l}</button>`).join('')}</div>
+      <form id="moodForm" class="searchrow" autocomplete="off">
         <div class="field">
-          <input id="moodInput" type="search" enterkeyhint="search" placeholder="${esc(isTitle ? t('titlePh') : t('askPh'))}" value="${esc(isTitle ? lastTitle : lastQuery)}" aria-autocomplete="list" aria-controls="sugg">
+          <input id="moodInput" type="search" enterkeyhint="search" aria-label="${esc(t('ask'))}" placeholder="${esc(isTitle ? t('titlePh') : t('askPh'))}" value="${esc(isTitle ? lastTitle : lastQuery)}" aria-autocomplete="list" aria-controls="sugg">
           <ul id="sugg" class="sugg" role="listbox" aria-label="${esc(t('suggestions'))}" hidden></ul>
         </div>
-        ${SR ? `<button type="button" id="micBtn" class="mic" aria-label="${esc(t('voice'))}" title="${esc(t('voice'))}">🎤</button>` : ''}
-        <button class="primary">${t('find')}</button>
+        ${SR ? `<button type="button" id="micBtn" class="mic" aria-label="${esc(t('voice'))}" title="${esc(t('voice'))}">${MIC}</button>` : ''}
+        <button class="go" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${ARROW}</button>
       </form>
       <p class="hint" id="voiceMsg" role="status" hidden></p>
-      <div class="frow who-row" ${isTitle ? 'hidden' : ''}><span class="flabel">${t('whoT')}</span>
-        <div class="fchips" role="group" aria-label="${esc(t('whoT'))}">${picks.COMPANY_KEYS.map((k) => `<button type="button" class="wchip ${who === k ? 'on' : ''}" data-w="${k}" aria-pressed="${who === k}">${esc(t('who')[k])}</button>`).join('')}</div>
+      ${isTv() && !isTitle ? `<div class="chips" id="presets">${t('presets').map((p) => `<button type="button" class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
+      <div id="filterBox"></div>
+      <div class="who-row" ${isTitle ? 'hidden' : ''}><span class="hint">${t('whoT')}</span>
+        <div class="fchips" role="group" aria-label="${esc(t('whoT'))}">${picks.COMPANY_KEYS.map((k) => `<button type="button" class="wchip tlink ${who === k ? 'on' : ''}" data-w="${k}" aria-pressed="${who === k}">${esc(t('who')[k])}</button>`).join('')}</div>
       </div>
-      <div class="row surprise-row"><button type="button" id="surpriseBtn">🎲 ${t('surprise')}</button><a class="btn" href="#party" id="partyBtn">👥 ${t('partyBtn')}</a></div>
-      <div class="chips" id="presets" ${isTitle ? 'hidden' : ''}>${presets.map((p) => `<button type="button" class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div>
     </section>
-    <div id="moodOut"></div>`;
+    <div id="moodOut"></div>
+    <section id="tonight" class="home" aria-labelledby="tonightH" hidden></section>
+    <div class="surprise-row"><button type="button" class="tlink" id="surpriseBtn">${t('surprise')}</button><a class="tlink" href="#party" id="partyBtn">${t('partyBtn')}</a></div>
+    <section id="homeList" class="home" aria-labelledby="homeListH" hidden></section>`;
   const input = $('#moodInput');
-  const rerun = () => { if (searchMode === 'mood' && lastQuery) runMood(lastQuery); if (searchMode === 'title' && lastTitle) runTitle(lastTitle); };
+  const rerun = () => (searchMode === 'title' ? runTitle(lastTitle) : runMood(lastQuery));
   bindFilterBar(rerun);
   const go = (q) => { hideSugg(); if (searchMode === 'title') runTitle(q); else { dropped.clear(); runMood(q); } };
   view.querySelectorAll('.wchip').forEach((b) => b.addEventListener('click', () => {
@@ -464,6 +480,8 @@ async function viewMood() {
     rerun();
   }));
   $('#moodForm').addEventListener('submit', (e) => { e.preventDefault(); go(input.value); });
+  // Emptying the field (its own × button included) goes back to the evening's picks.
+  input.addEventListener('input', () => { if (!input.value.trim() && (searchMode === 'title' ? lastTitle : lastQuery)) { if (searchMode === 'title') runTitle(''); else runMood(''); } });
   view.querySelectorAll('#presets .chip').forEach((c) => c.addEventListener('click', () => { input.value = c.dataset.q; go(c.dataset.q); }));
   view.querySelectorAll('#modeSeg button').forEach((b) => b.addEventListener('click', () => {
     if (searchMode === b.dataset.m) return;
@@ -476,6 +494,83 @@ async function viewMood() {
   // Load the country's service logos and names, then redraw the bar.
   if ((!providerNames.size || store.getProviders(api.getRegion()).some((id) => !providerNames.has(id))) && api.hasCredential()) { await loadProviderNames(); if ($('#filterBox')) bindFilterBar(rerun); }
 }
+
+// ---------- Home: three picks for tonight, then my list ----------
+// Shown while there is no search. The request holds only the visible filters (type, services, who);
+// taste and lists are applied here, in the browser.
+let tonightCache = { key: '', items: [] };
+let tonightOffset = null; // null = the evening's own three
+const searching = () => !!(searchMode === 'title' ? lastTitle : lastQuery);
+function showHome() {
+  const on = !searching();
+  $('.hero')?.classList.toggle('compact', !on);
+  if ($('#tonight')) $('#tonight').hidden = !on;
+  if (!on) { if ($('#homeList')) $('#homeList').hidden = true; return; }
+  drawTonight();
+  drawHomeList();
+}
+
+// Different picks every evening, the same ones all evening long.
+const eveningOffset = (n) => {
+  const d = new Date();
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return n > 3 ? (day % Math.min(4, Math.floor(n / 3))) * 3 : 0;
+};
+
+let tonightRun = 0; // only the latest call may draw
+async function drawTonight() {
+  const run = ++tonightRun;
+  const box = $('#tonight');
+  if (!box) return;
+  const f = getFilters();
+  const company = picks.COMPANY[who];
+  if (f.age === 'any' && company?.age) f.age = company.age;
+  const type = store.getMediaType();
+  const key = JSON.stringify([f, type, who, api.getProviders(), api.getRegion(), getLang()]);
+  if (tonightCache.key !== key) {
+    box.innerHTML = `<h3 id="tonightH">${t('threeT')}</h3>${skeleton(t('loading'), 3)}`;
+    try {
+      const types = type === 'all' ? ['movie', 'tv'] : [type];
+      const base = { sort_by: 'popularity.desc', 'vote_count.gte': 300, without_genres: company?.exclude.join(',') || undefined };
+      const lists = await Promise.all(types.map((ty) => api.discover(ty, discoverParams(ty, f, base, new Date(), api.getRegion()))));
+      if (run !== tonightRun) return;
+      tonightCache = { key, items: lists.flat() };
+      tonightOffset = null;
+    } catch (e) { if (run === tonightRun) box.innerHTML = `<h3 id="tonightH">${t('threeT')}</h3>${errorBox(e)}`; return; }
+  }
+  const profile = tasteProfile();
+  const list = store.getList();
+  const keep = keepFn();
+  const mood = { movieGenres: new Set(), tvGenres: new Set(), exclude: new Set(company?.exclude) };
+  const score = (it) => scoreItem(it, mood, profile) + picks.companyBonus(it, who);
+  const scores = new Map(tonightCache.items.map((it) => [it, score(it)]));
+  // Neither seen nor already in my list, which is shown just below.
+  const items = sortItems(tonightCache.items.filter((it) => !list[store.itemKey(it)] && keep(it)).sort((a, b) => scores.get(b) - scores.get(a)), f.sort);
+  const offset = tonightOffset ?? (f.sort === 'auto' ? eveningOffset(items.length) : 0);
+  const ctx = { who, liked: profile.count >= 3 ? profile.liked : null, free: f.price === 'free', onServices: !!api.getProviders().length };
+  const why = (it) => { const r = reasonTexts(picks.reasons(it, ctx)); return r.length ? r : [t('popular')]; };
+  box.innerHTML = `<div class="home-head"><h3 id="tonightH">${t('threeT')}</h3>${items.length > 3 ? `<button type="button" class="tlink" id="tonightNext">${t('threeMore')}</button>` : ''}</div>
+    ${items.length ? `<div class="picks">${picks.takePicks(items, offset).map((it) => card(it, { reasons: why(it) }, list)).join('')}</div>` : `<p class="hint">${t('empty')}</p>`}`;
+  $('#tonightNext', box)?.addEventListener('click', () => { tonightOffset = (offset + 3) % items.length; drawTonight(); $('#tonightNext')?.focus(); });
+}
+
+const HOME_LIST = 6;
+function drawHomeList() {
+  const box = $('#homeList');
+  if (!box) return;
+  const list = store.getList();
+  const mine = Object.values(list).filter((e) => e.status === 'towatch').sort((a, b) => b.updatedAt - a.updatedAt);
+  box.hidden = searching();
+  box.innerHTML = `<div class="home-head"><h3 id="homeListH">${t('myList')}</h3>${mine.length ? `<a class="tlink" href="#lists">${esc(t('seeAll')(mine.length))}</a>` : ''}</div>
+    ${mine.length ? `<div class="grid strip">${mine.slice(0, HOME_LIST).map((it) => card(it, {}, {})).join('')}</div>` : `<p class="hint">${t('homeEmpty')}</p>`}`;
+}
+
+// Reasons as short texts. The rating is already next to the year: only repeated when it is the sole reason.
+const reasonTexts = (list) => (list.length > 1 ? list.filter(([k]) => k !== 'rating') : list).map(reasonText);
+const reasonText = ([k, v]) => ({
+  close: () => t('closeTo')(v), mood: () => t('fits')(v), towatch: () => t('whyList'), who: () => t('whyWho')[v],
+  taste: () => t('whyTaste'), rating: () => t('whyRating')(v), free: () => t('whyFree'), services: () => t('whyServices'), recent: () => t('whyRecent'),
+})[k]();
 
 // ---------- "Pick for me": a random title ----------
 // Drawn from the results on screen, otherwise from "To watch", otherwise from popular titles
@@ -529,16 +624,22 @@ function hideSugg() { const l = $('#sugg'); if (l) { l.hidden = true; l.innerHTM
 function bindSuggestions(input, go) {
   const list = $('#sugg');
   const show = (html) => { list.innerHTML = html; list.hidden = !html; };
+  const option = (p) => `<li role="none"><button type="button" role="option" class="sg" data-q="${esc(p)}">${esc(p)}</button></li>`;
+  // Empty mood field: example sentences (a TV shows them on the page instead).
+  const examples = () => { if (searchMode === 'mood' && !isTv()) show(t('presets').map(option).join('')); else hideSugg(); };
+  input.addEventListener('click', () => { if (!input.value.trim()) examples(); });
+  input.closest('.field').addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) hideSugg(); });
   input.addEventListener('input', () => {
     clearTimeout(suggTimer);
     const q = input.value.trim();
     const seq = ++suggSeq;
+    if (!q) { examples(); return; }
     if (q.length < 2) { hideSugg(); return; }
     if (searchMode === 'mood') {
       // Presets that contain what was typed (ignoring accents).
       const words = norm(q).split(/\s+/).filter((w) => w.length > 1);
       const hits = t('presets').filter((p) => words.every((w) => norm(p).includes(w))).slice(0, 5);
-      show(hits.map((p) => `<li role="none"><button type="button" role="option" class="sg" data-q="${esc(p)}">✨ ${esc(p)}</button></li>`).join(''));
+      show(hits.map(option).join(''));
       return;
     }
     // By title: the first 6 TMDB results, once typing stops.
@@ -547,7 +648,7 @@ function bindSuggestions(input, go) {
         const items = (await api.searchTitle(q)).slice(0, 6);
         if (seq !== suggSeq) return;
         show(items.map((it) => `<li role="none"><button type="button" role="option" class="sg title" data-type="${esc(it.media_type)}" data-id="${esc(it.id)}">
-          ${it.poster_path ? `<img src="${esc(`${api.IMG}w92${it.poster_path}`)}" alt="">` : '<span class="noimg-s" aria-hidden="true">🎬</span>'}
+          ${it.poster_path ? `<img src="${esc(`${api.IMG}w92${it.poster_path}`)}" alt="">` : '<span class="noimg-s" aria-hidden="true"></span>'}
           <span><strong>${esc(titleOf(it))}</strong><small>${it.media_type === 'tv' ? t('tv') : t('movie')} · ${esc(year(it)) || '—'}</small></span></button></li>`).join(''));
       } catch { hideSugg(); }
     }, 250);
@@ -562,6 +663,7 @@ function bindSuggestions(input, go) {
   const items = () => [...list.querySelectorAll('.sg')];
   input.addEventListener('keydown', (e) => {
     if (isTv()) return;
+    if (e.key === 'ArrowDown' && list.hidden && !input.value.trim()) examples();
     if (e.key === 'ArrowDown' && !list.hidden && items().length) { e.preventDefault(); items()[0].focus(); }
     if (e.key === 'Escape') hideSugg();
   });
@@ -613,10 +715,13 @@ async function runTitle(q) {
   moodRun++;
   lastTitle = q.trim();
   const out = $('#moodOut');
-  if (!lastTitle || !out) return;
+  showHome();
+  if (!lastTitle || !out) { if (out) out.innerHTML = ''; return; }
   out.innerHTML = skeleton(t('searching'));
   try {
+    const run = moodRun;
     const first = await api.searchTitle(lastTitle);
+    if (run !== moodRun) return;
     pagedGrid(out, first, (k) => api.searchTitle(lastTitle, k + 1), () => ({}), `<p class="hint">${esc(t('titleResults')(lastTitle))}</p>`);
   } catch (e) { out.innerHTML = errorBox(e); }
 }
@@ -624,8 +729,9 @@ async function runTitle(q) {
 async function runMood(q) {
   lastQuery = q.trim();
   const out = $('#moodOut');
-  if (!lastQuery || !out) return;
   const run = ++moodRun;
+  showHome();
+  if (!lastQuery || !out) { if (out) out.innerHTML = ''; return; }
   if (droppedFor !== lastQuery) { dropped.clear(); droppedFor = lastQuery; }
   const mood = picks.withCompany(dropCriteria(parseMood(lastQuery), dropped), who);
   const typed = mood.type !== 'all'; // named in the sentence, so it can be removed
@@ -743,7 +849,7 @@ async function runMood(q) {
       mood.similarTo && !ref ? esc(t('notFound')(mood.similarTo)) : '',
       profile.count >= 3 ? `<i>${t('tasteBoost')}</i>` : '',
     ].filter(Boolean).join(' · ');
-    const header = `<div class="understood"><span class="hint">${t('understood')}</span>
+    const header = `<div class="understood"><span class="${tags.length ? 'sr-only' : 'hint'}">${t('understood')}</span>
       ${tags.map(([k, l]) => `<button type="button" class="tag" data-drop="${esc(k)}" aria-label="${esc(t('removeTag')(l))}">${esc(l)} <span aria-hidden="true">×</span></button>`).join('')}
       ${tags.length ? '' : `<span class="hint">${t('nothing')}.</span>`}${notes ? `<span class="hint">${notes}</span>` : ''}</div>`;
 
@@ -767,19 +873,15 @@ async function runMood(q) {
       onServices: !!api.getProviders().length,
       today,
     };
-    const reasonText = ([k, v]) => ({
-      close: () => t('closeTo')(v), mood: () => t('fits')(v), towatch: () => t('whyList'), who: () => t('whyWho')[v],
-      taste: () => t('whyTaste'), rating: () => t('whyRating')(v), free: () => t('whyFree'), services: () => t('whyServices'), recent: () => t('whyRecent'),
-    })[k]();
     const box = $('.three', out);
     let offset = 0;
     const drawThree = () => {
       const list = store.getList();
       const three = picks.takePicks(candidates, offset);
       box.innerHTML = `<h3 id="threeH">${t('threeT')}</h3>
-        <div class="picks">${three.map((it) => card(it, { reasons: picks.reasons(it, { ...ctx, toWatch: list[store.itemKey(it)]?.status === 'towatch' }).map(reasonText) }, list)).join('')}</div>
-        <div class="three-row">${candidates.length > 3 ? `<button type="button" class="three-next">${t('threeMore')}</button>` : ''}
-          ${first.length > 3 ? `<button type="button" class="all-btn" aria-expanded="${!all.hidden}">${t('allResults')}</button>` : ''}</div>`;
+        <div class="picks">${three.map((it) => card(it, { reasons: reasonTexts(picks.reasons(it, { ...ctx, toWatch: list[store.itemKey(it)]?.status === 'towatch' })) }, list)).join('')}</div>
+        <div class="three-row">${candidates.length > 3 ? `<button type="button" class="three-next tlink">${t('threeMore')}</button>` : ''}
+          ${first.length > 3 ? `<button type="button" class="all-btn tlink" aria-expanded="${!all.hidden}">${t('allResults')}</button>` : ''}</div>`;
       $('.three-next', box)?.addEventListener('click', () => { offset = (offset + 3) % candidates.length; drawThree(); $('.three-next', box).focus(); });
       $('.all-btn', box)?.addEventListener('click', () => { all.hidden = !all.hidden; $('.all-btn', box).setAttribute('aria-expanded', !all.hidden); });
     };
@@ -822,11 +924,11 @@ function drawBoard(el, st, canOpen) {
 }
 
 async function viewPartyHost(fresh = false) {
-  document.querySelectorAll('nav a').forEach((a) => a.classList.remove('on'));
+  document.querySelectorAll('header nav a').forEach((a) => a.classList.remove('on'));
   let s = null;
   try { s = JSON.parse(sessionStorage.getItem(PARTY_KEY) || 'null'); } catch { /* new party */ }
   if (!s?.topic || fresh) {
-    view.innerHTML = `<section class="panel"><h2>👥 ${t('partyTitle')}</h2>${skeleton(t('loading'), 4)}</section>`;
+    view.innerHTML = `<section class="panel"><h2>${t('partyTitle')}</h2>${skeleton(t('loading'), 4)}</section>`;
     try {
       // The titles: the last search results, otherwise popular titles matching the filters and services.
       const keep = keepFn();
@@ -838,17 +940,17 @@ async function viewPartyHost(fresh = false) {
         const lists = await Promise.all((type === 'all' ? ['movie', 'tv'] : [type]).map((ty) => api.discover(ty, discoverParams(ty, getFilters(), { sort_by: 'popularity.desc', 'vote_count.gte': 300 }, new Date(), api.getRegion()))));
         items = lists.flat().filter(ok).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
       }
-      if (!items.length) { view.innerHTML = `<section class="panel"><h2>👥 ${t('partyTitle')}</h2><p>${t('surpriseNone')}</p></section>`; return; }
+      if (!items.length) { view.innerHTML = `<section class="panel"><h2>${t('partyTitle')}</h2><p>${t('surpriseNone')}</p></section>`; return; }
       s = party.newParty();
       await party.post(s, { k: 'deck', items: items.slice(0, 20).map(party.deckItem) });
       sessionStorage.setItem(PARTY_KEY, JSON.stringify(s));
-    } catch (e) { view.innerHTML = `<section class="panel"><h2>👥 ${t('partyTitle')}</h2>${errorBox(e)}</section>`; return; }
+    } catch (e) { view.innerHTML = `<section class="panel"><h2>${t('partyTitle')}</h2>${errorBox(e)}</section>`; return; }
     if (location.hash !== '#party') return;
   }
   const link = party.partyLink(partyBase(), s);
   view.innerHTML = `
     <section class="panel party-host">
-      <h2>👥 ${t('partyTitle')}</h2>
+      <h2>${t('partyTitle')}</h2>
       <div class="pairbox">
         <div class="qr">${qrSvg(link, { label: t('partyTitle') })}</div>
         <div>
@@ -866,7 +968,7 @@ async function viewPartyHost(fresh = false) {
 
 // Guest page (opened from the QR code): needs no TMDB key.
 function viewPartyGuest(s) {
-  document.querySelectorAll('nav a').forEach((a) => a.classList.remove('on'));
+  document.querySelectorAll('header nav a').forEach((a) => a.classList.remove('on'));
   const whoKey = `cine.partyWho.${s.topic}`;
   const votesKey = `cine.partyVotes.${s.topic}`;
   let who = sessionStorage.getItem(whoKey);
@@ -881,7 +983,7 @@ function viewPartyGuest(s) {
   let timer = 0;
   view.innerHTML = `
     <section class="panel party">
-      <h2>👥 ${t('partyTitle')}</h2>
+      <h2>${t('partyTitle')}</h2>
       <div id="partyStage"><p class="hint">${t('partyNoDeck')}</p></div>
       <div id="partyBoard" class="party-board" aria-live="polite"></div>
     </section>`;
@@ -914,7 +1016,7 @@ function viewPartyGuest(s) {
     }
     if (!deck.length) { box.innerHTML = `<p class="hint">${t('partyNoDeck')}</p>`; return; }
     const it = next();
-    if (!it) { box.innerHTML = `<p class="party-done">🎬 ${t('partyDone')}</p>`; return; }
+    if (!it) { box.innerHTML = `<p class="party-done">${t('partyDone')}</p>`; return; }
     const done = deck.length - deck.filter((x) => !likes.has(party.itemKey(x)) && !nopes.has(party.itemKey(x))).length;
     box.innerHTML = `
       <p class="hint">${esc(t('partyProgress')(done + 1, deck.length))}</p>
@@ -923,7 +1025,7 @@ function viewPartyGuest(s) {
         <div class="swipe-meta"><h3>${esc(it.title)} <small>${esc(it.date.slice(0, 4))}</small></h3>
           ${it.vote_average ? `<p class="hint">★ ${it.vote_average.toFixed(1)}</p>` : ''}<p>${esc(it.overview)}</p></div>
       </article>
-      <div class="row swipe-btns"><button type="button" id="voteNo" class="no">👎 ${t('partyNo')}</button><button type="button" id="voteYes" class="primary yes">👍 ${t('partyYes')}</button></div>`;
+      <div class="row swipe-btns"><button type="button" id="voteNo" class="no">${t('partyNo')}</button><button type="button" id="voteYes" class="primary yes">👍 ${t('partyYes')}</button></div>`;
     $('#voteNo').addEventListener('click', () => vote(it, false));
     $('#voteYes').addEventListener('click', () => vote(it, true));
     // Swipe with a finger (or the mouse): right = yes, left = no.
@@ -956,17 +1058,20 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') $('#voteNo')?.click();
 });
 
+// ---------- "Explore": trending and genres share one menu entry ----------
+const exploreTabs = (cur) => `<nav class="seg explore" aria-label="${esc(t('nav')[1])}">${['#trending', '#genres'].map((h, i) => `<a href="${h}" class="${h === cur ? 'on' : ''}" ${h === cur ? 'aria-current="page"' : ''}>${t('exploreTabs')[i]}</a>`).join('')}</nav>`;
+
 // ---------- "Trending" view ----------
 let trendType = 'all';
 const fmtDay = (d) => { try { return new Intl.DateTimeFormat(intlLang(), { day: 'numeric', month: 'long' }).format(new Date(d)); } catch { return d; } };
 async function viewTrending() {
   const cinema = trendType === 'cinema' || trendType === 'soon';
-  view.innerHTML = `
+  view.innerHTML = `${exploreTabs('#trending')}
     <section class="toolbar">
       <h2>${cinema ? t('inCinemas') : t('trends')}</h2>
-      <div class="seg">${[['all', t('all')], ['movie', t('movies')], ['tv', t('series')], ['cinema', `🎟️ ${t('nowPlaying')}`], ['soon', `📅 ${t('comingSoon')}`]].map(([v, l]) => `<button data-v="${v}" class="${v === trendType ? 'on' : ''}" aria-pressed="${v === trendType}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['all', t('all')], ['movie', t('movies')], ['tv', t('series')], ['cinema', t('nowPlaying')], ['soon', t('comingSoon')]].map(([v, l]) => `<button data-v="${v}" class="${v === trendType ? 'on' : ''}" aria-pressed="${v === trendType}">${l}</button>`).join('')}</div>
     </section><div id="trendOut">${skeleton()}</div>`;
-  view.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { trendType = b.dataset.v; viewTrending(); $(`.seg button[data-v="${trendType}"]`)?.focus(); }));
+  view.querySelectorAll('.toolbar .seg button').forEach((b) => b.addEventListener('click', () => { trendType = b.dataset.v; viewTrending(); $(`.seg button[data-v="${trendType}"]`)?.focus(); }));
   if (cinema) return viewCinema(trendType === 'soon');
   try {
     const type = trendType;
@@ -1000,7 +1105,7 @@ const genreState = { type: 'movie', genre: 35 };
 async function viewGenres() {
   const map = genreMaps(getLang())[genreState.type];
   if (!map[genreState.genre]) genreState.genre = Number(Object.keys(map)[0]);
-  view.innerHTML = `
+  view.innerHTML = `${exploreTabs('#genres')}
     <section class="toolbar">
       <h2>${t('byTheme')}</h2>
       <div class="seg" id="gType">${[['movie', t('movies')], ['tv', t('series')]].map(([v, l]) => `<button data-v="${v}" class="${v === genreState.type ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -1033,16 +1138,16 @@ function viewLists() {
   view.innerHTML = `
     <section class="toolbar">
       <h2>${t('library')}</h2>
-      <div class="seg">${[['towatch', `${t('toWatch')} (${count('towatch')})`], ['seen', `${t('seenP')} (${count('seen')})`], ['shows', `📺 ${t('showsTab')}`], ['custom', `🗂️ ${t('customTab')}`], ['people', `⭐ ${t('peopleTab')}`], ['taste', t('taste')], ['year', `📊 ${t('myYear')}`]].map(([v, l]) => `<button data-v="${v}" class="${v === listTab ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['towatch', `${t('toWatch')} (${count('towatch')})`], ['seen', `${t('seenP')} (${count('seen')})`], ['shows', t('showsTab')], ['custom', t('customTab')], ['people', t('peopleTab')], ['taste', t('taste')], ['year', t('myYear')]].map(([v, l]) => `<button data-v="${v}" class="${v === listTab ? 'on' : ''}">${l}</button>`).join('')}</div>
     </section>
-    ${['towatch', 'seen'].includes(listTab) && items.length ? `<div class="row list-share"><button type="button" id="shareList">🔗 ${t('shareList')}</button></div><div id="listShareBox"></div>` : ''}
-    <div id="listOut">${['taste', 'year', 'shows', 'custom', 'people'].includes(listTab) ? '' : grid(items, (it) => ({ rating: it.rating }))}</div>`;
+    ${['towatch', 'seen'].includes(listTab) && items.length ? `<div class="row list-share"><button type="button" class="tlink" id="shareList">${t('shareList')}</button></div><div id="listShareBox"></div>` : ''}
+    <div id="listOut">${['taste', 'year', 'shows', 'custom', 'people'].includes(listTab) ? '' : grid(items, (it) => ({ rating: it.rating }), {})}</div>`;
   view.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { listTab = b.dataset.v; viewLists(); }));
   $('#shareList')?.addEventListener('click', async () => {
     const box = $('#listShareBox');
     if (box.innerHTML) { box.innerHTML = ''; return; }
     const url = listLink(location.origin + location.pathname, items);
-    const how = await shareLink(url, 'Ciné‑Envie', t('shareListText')(Math.min(items.length, MAX_SHARED)));
+    const how = await shareLink(url, 'Choisis Ton Film', t('shareListText')(Math.min(items.length, MAX_SHARED)));
     if (how === 'copied' || how === 'qr') box.innerHTML = shareBox(url, how);
   });
   if (listTab === 'taste') viewTaste(all);
@@ -1063,7 +1168,7 @@ function viewCustom() {
   const lists = store.getLists();
   const out = $('#listOut');
   out.innerHTML = lists.length ? lists.map((l) => `<section class="custom"><div class="toolbar"><h3>${esc(l.name)} (${Object.keys(l.items).length})</h3>
-      ${Object.keys(l.items).length ? `<button type="button" data-sharel="${esc(l.id)}">🔗 ${t('shareList')}</button>` : ''}
+      ${Object.keys(l.items).length ? `<button type="button" data-sharel="${esc(l.id)}">${t('shareList')}</button>` : ''}
       <button type="button" class="link" data-del="${esc(l.id)}">${t('deleteList')}</button></div>
       <div class="sharebox-l"></div>${grid(Object.values(l.items))}</section>`).join('') : `<p class="empty">${t('noCustom')}</p>`;
   out.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
@@ -1076,7 +1181,7 @@ function viewCustom() {
     if (box.innerHTML) { box.innerHTML = ''; return; }
     const items = Object.values(store.getLists().find((l) => l.id === b.dataset.sharel)?.items || {});
     const url = listLink(location.origin + location.pathname, items); // titles only: no list name, no note
-    const how = await shareLink(url, 'Ciné‑Envie', t('shareListText')(Math.min(items.length, MAX_SHARED)));
+    const how = await shareLink(url, 'Choisis Ton Film', t('shareListText')(Math.min(items.length, MAX_SHARED)));
     if (how === 'copied' || how === 'qr') box.innerHTML = shareBox(url, how);
   }));
 }
@@ -1170,10 +1275,10 @@ function viewSettings() {
       <h2>${t('settings')}</h2>
       <h3>${t('lang')}</h3>${langSwitch()}
       <h3>${t('theme')}</h3>
-      <div class="seg" id="themeSeg">${[['auto', t('themeAuto')], ['light', `☀️ ${t('themeLight')}`], ['dark', `🌙 ${t('themeDark')}`]].map(([v, l]) => `<button type="button" data-t="${v}" class="${v === store.getTheme() ? 'on' : ''}" aria-pressed="${v === store.getTheme()}">${l}</button>`).join('')}</div>
+      <div class="seg" id="themeSeg">${[['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]].map(([v, l]) => `<button type="button" data-t="${v}" class="${v === store.getTheme() ? 'on' : ''}" aria-pressed="${v === store.getTheme()}">${l}</button>`).join('')}</div>
       <h3>${t('display')}</h3>
       <p class="hint">${t('displayHint')}</p>
-      <div class="seg" id="dispSeg">${[['auto', t('dispAuto')], ['screen', t('dispScreen')], ['tv', `📺 ${t('dispTv')}`]].map(([v, l]) => `<button type="button" data-d="${v}" class="${v === store.getDisplay() ? 'on' : ''}" aria-pressed="${v === store.getDisplay()}">${l}</button>`).join('')}</div>
+      <div class="seg" id="dispSeg">${[['auto', t('dispAuto')], ['screen', t('dispScreen')], ['tv', t('dispTv')]].map(([v, l]) => `<button type="button" data-d="${v}" class="${v === store.getDisplay() ? 'on' : ''}" aria-pressed="${v === store.getDisplay()}">${l}</button>`).join('')}</div>
       <h3>${t('country')}</h3>
       <p class="hint">${t('countryHint')}</p>
       ${countrySelect('countrySel')}
@@ -1183,16 +1288,16 @@ function viewSettings() {
       <h3>${t('tmdbKey')}</h3>${keyForm()}
       <h3>${t('transfer')}</h3>
       <p class="hint">${t('transferHint')}</p>
-      <div id="recvSlot"><button type="button" id="recvBtn">📲 ${t('receiveBtn')}</button></div>
+      <div id="recvSlot"><button type="button" id="recvBtn">${t('receiveBtn')}</button></div>
       <h3>${t('backup')}</h3>
       <p class="hint">${t('backupHint')}</p>
       <div class="row"><button id="exp">${t('exp')}</button><label class="btn">${t('imp')}<input id="imp" type="file" accept="application/json" hidden></label></div>
       <p id="ioMsg" class="hint"></p>
       <h3>${t('importExt')}</h3>
       <p class="hint">${t('importExtHint')}</p>
-      <label class="btn">📥 ${t('importExtBtn')}<input id="extImp" type="file" accept=".zip,.csv,.json,application/zip,text/csv,application/json" multiple hidden></label>
+      <label class="btn">${t('importExtBtn')}<input id="extImp" type="file" accept=".zip,.csv,.json,application/zip,text/csv,application/json" multiple hidden></label>
       <p id="extMsg" class="hint" role="status"></p>
-      <h3>🔔 ${t('pushTitle')}</h3>
+      <h3>${t('pushTitle')}</h3>
       <div id="pushBox"></div>
       <h3>${t('hiddenTitles')}</h3>
       <p class="hint" id="hiddenMsg">${esc(t('hiddenHint')(Object.keys(store.getHidden()).length))}</p>
@@ -1219,7 +1324,7 @@ function viewSettings() {
   $('#unhideAll')?.addEventListener('click', () => { store.clearHidden(); viewSettings(); $('#hiddenMsg')?.focus(); });
   $('#exp').addEventListener('click', () => {
     const blob = new Blob([store.exportData()], { type: 'application/json' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `cine-envie-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `choisis-ton-film-${new Date().toISOString().slice(0, 10)}.json` });
     a.click(); URL.revokeObjectURL(a.href);
   });
   $('#extImp').addEventListener('change', (e) => runImport([...e.target.files]));
@@ -1234,7 +1339,7 @@ function renderPush(msg = '') {
   if (!box) return;
   const topic = store.getPush();
   if (!topic) {
-    box.innerHTML = `<p class="hint">${t('pushHint')}</p><p class="hint">${t('pushNames')}</p><button type="button" id="pushOn">🔔 ${t('pushOn')}</button>`;
+    box.innerHTML = `<p class="hint">${t('pushHint')}</p><p class="hint">${t('pushNames')}</p><button type="button" id="pushOn">${t('pushOn')}</button>`;
     $('#pushOn').addEventListener('click', () => { store.setPush(push.newTopic()); renderPush(); $('#pushTest')?.focus(); });
     return;
   }
@@ -1249,7 +1354,7 @@ function renderPush(msg = '') {
         <p class="hint" id="pushMsg" role="status">${esc(msg)}</p></div>
     </div>`;
   $('#pushTest').addEventListener('click', async () => {
-    try { await push.notify(topic, { title: 'Ciné‑Envie', message: t('pushTestMsg'), tags: ['tada'] }); renderPush(t('pushSent')); } catch (e) { renderPush(`${t('pairErr')} (${e.message})`); }
+    try { await push.notify(topic, { title: 'Choisis Ton Film', message: t('pushTestMsg'), tags: ['tada'] }); renderPush(t('pushSent')); } catch (e) { renderPush(`${t('pairErr')} (${e.message})`); }
     $('#pushTest')?.focus();
   });
   $('#pushOff').addEventListener('click', () => { store.setPush(''); renderPush(); $('#pushOn')?.focus(); });
@@ -1315,10 +1420,12 @@ async function openDetail(type, id, opts = {}) {
   dlg.innerHTML = `<div class="sheet"><div class="sk-backdrop" aria-hidden="true"></div><div class="body"><p class="sr-only" role="status">${t('loading')}</p><div class="sk-line wide"></div><div class="sk-line"></div><div class="sk-line"></div></div></div>`;
   if (!dlg.open) {
     dlg.showModal();
-    // Empty the dialog on close so that a playing trailer stops.
-    dlg.addEventListener('close', () => { dlg.innerHTML = ''; }, { once: true });
+    // Empty the dialog on close so that a playing trailer stops (unless a title was opened again at once).
+    dlg.addEventListener('close', () => { if (!dlg.open) dlg.innerHTML = ''; }, { once: true });
   }
   let playing = false;
+  let whereOpen = false;
+  let moreOpen = null; // "More…": open from the start when it holds a note or a list of mine
   let shared = ''; // '' or how the link was shared ('copied', 'qr')
   try {
     const d = await api.details(type, id);
@@ -1354,12 +1461,12 @@ async function openDetail(type, id, opts = {}) {
         <div class="row"><input type="date" id="viewDate" value="${today}" max="${today}" aria-label="${esc(t('rewatchDate'))}"><button type="button" id="addView">${t('addRewatch')}</button></div></section>` : '';
       const lists = store.getLists();
       const k = store.itemKey(it);
-      return `${views}<section class="mylists"><h3>${t('inMyLists')}</h3>
+      return { views, own: `<section class="mylists"><h3>${t('inMyLists')}</h3>
           <div class="chips">${lists.map((l) => `<button type="button" class="chip ${l.items[k] ? 'on' : ''}" data-list="${esc(l.id)}" aria-pressed="${!!l.items[k]}">${esc(l.name)}</button>`).join('')}</div>
           <form class="row" id="newList"><input id="listName" maxlength="60" placeholder="${esc(t('newListPh'))}" aria-label="${esc(t('newListPh'))}"><button>${t('createList')}</button></form></section>
         <section class="note"><h3><label for="noteText">${t('noteT')}</label></h3>
           <textarea id="noteText" rows="3" maxlength="${NOTE_MAX}">${esc(store.getNote(it))}</textarea>
-          <p class="hint">${t('noteHint')}</p></section>`;
+          <p class="hint">${t('noteHint')}</p></section>` };
     };
     const bindMine = () => {
       $('#addView', dlg)?.addEventListener('click', () => {
@@ -1386,6 +1493,13 @@ async function openDetail(type, id, opts = {}) {
       const link = titleLink(location.origin + location.pathname, it);
       // All regions come in one response: changing country needs no new request.
       const prov = d['watch/providers']?.results?.[api.getRegion()] || {};
+      const mine = store.getProviders(api.getRegion());
+      // Where to watch, in a few words: my services first, then the cheapest way.
+      const best = [['flatrate', prov.flatrate], ['free', [...(prov.free || []), ...(prov.ads || [])]], ['rent', prov.rent], ['buy', prov.buy]].find(([, l]) => l?.length);
+      const names = best ? [...new Set([...best[1]].sort((a, b) => mine.includes(b.provider_id) - mine.includes(a.provider_id)).map((p) => p.provider_name))] : [];
+      const where = best ? `${names.slice(0, 2).join(', ')}${names.length > 2 ? ` +${names.length - 2}` : ''} · ${t(best[0])}` : '—';
+      const own = mineBlock(entry);
+      if (moreOpen === null) moreOpen = !!store.getNote(it) || store.getLists().some((l) => l.items[store.itemKey(it)]);
       const offers = provRow(t('flatrate'), prov.flatrate) + provRow(t('free'), [...(prov.free || []), ...(prov.ads || [])]) + provRow(t('rent'), prov.rent) + provRow(t('buy'), prov.buy);
       dlg.innerHTML = `
         <div class="sheet">
@@ -1396,43 +1510,59 @@ async function openDetail(type, id, opts = {}) {
           <div class="body">
             <h2>${esc(titleOf(d))} <small>${esc(year(d))}</small></h2>
             <p class="hint">${type === 'tv' ? t('tv') : t('movie')}${runtime ? ` · ${runtime}` : ''} · ${esc(d.genres.map((g) => g.name).join(', '))}${d.vote_average ? ` · ★ ${Number(d.vote_average).toFixed(1)}` : ''}</p>
+            <details class="where" ${whereOpen ? 'open' : ''}>
+              <summary><span>${t('whereIn')}</span><strong>${esc(where)}</strong></summary>
+              ${offers || `<p class="hint">${t('noOffer')}</p>`}
+              ${/^https:\/\//.test(prov.link || '') ? `<p class="hint"><a href="${esc(prov.link)}" target="_blank" rel="noopener">${t('allOffers')}</a></p>` : ''}
+              ${countrySelect('detailCountry')}
+            </details>
             ${d.tagline ? `<p class="tagline">${esc(d.tagline)}</p>` : ''}
             <p>${esc(d.overview || t('noOverview'))}</p>
             ${director ? `<p class="hint">${t('by')} ${esc(director)}</p>` : ''}
-            <div class="row actions">
-              <button data-s="towatch" class="${st === 'towatch' ? 'primary' : ''}">${st === 'towatch' ? t('inList') : t('addList')}</button>
-              <button data-s="seen" class="${st === 'seen' ? 'primary' : ''}">${st === 'seen' ? t('isSeen') : t('markSeen')}</button>
-              ${trailer ? `<button type="button" data-trailer>${playing ? t('closeTrailer') : t('trailer')}</button>` : ''}
-              <button data-more>${t('similar')}</button>
-              <button type="button" data-hide aria-pressed="${hidden}">${hidden ? t('hiddenOn') : `👎 ${t('notForMe')}`}</button>
-              <button type="button" data-share aria-expanded="${!!shared}">🔗 ${t('share')}</button>
-              ${opts.reroll ? `<button type="button" data-reroll>🎲 ${t('another')}</button>` : ''}
+            <div class="actions">
+              ${trailer ? `<button type="button" class="primary" data-trailer>${playing ? t('closeTrailer') : t('trailer')}</button>` : ''}
+              <div class="links">
+                <button type="button" data-s="towatch" class="tlink ${st === 'towatch' ? 'on' : ''}" aria-pressed="${st === 'towatch'}">${st === 'towatch' ? t('inList') : t('addList')}</button>
+                <button type="button" data-s="seen" class="tlink ${st === 'seen' ? 'on' : ''}" aria-pressed="${st === 'seen'}">${st === 'seen' ? t('isSeen') : t('markSeen')}</button>
+                <button type="button" class="tlink" data-share aria-expanded="${!!shared}">${t('share')}</button>
+                ${opts.reroll ? `<button type="button" class="tlink" data-reroll>${t('another')}</button>` : ''}
+                <button type="button" class="tlink" data-plus aria-expanded="${moreOpen}" aria-controls="morePanel">${t('moreActions')}</button>
+              </div>
             </div>
             ${shared ? shareBox(link, shared) : ''}
+            <div class="moreact" id="morePanel" ${moreOpen ? '' : 'hidden'}>
+              <div class="links">
+                <button type="button" class="tlink" data-more>${t('similar')}</button>
+                <button type="button" class="tlink ${hidden ? 'on' : ''}" data-hide aria-pressed="${hidden}">${hidden ? t('hiddenOn') : t('notForMe')}</button>
+              </div>
+              ${own.own}
+            </div>
             <div class="rating">
               <span class="hint">${t('rate')}</span>
               ${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= myRating ? 'on' : ''}" data-r="${n}" aria-label="${esc(t('stars')(n))}">★</button>`).join('')}
               ${myRating ? `<button class="link" data-r="0">${t('clearRate')}</button>` : ''}
             </div>
             ${type === 'tv' ? trackBlock(it, d, entry) : ''}
-            ${mineBlock(entry)}
+            ${own.views}
             ${sagaBlock()}
             ${castBlock}
-            <div class="row where"><h3>${t('whereIn')}</h3>${countrySelect('detailCountry')}</div>
-            ${offers || `<p class="hint">${t('noOffer')}</p>`}
-            ${/^https:\/\//.test(prov.link || '') ? `<p class="hint"><a href="${esc(prov.link)}" target="_blank" rel="noopener">${t('allOffers')}</a></p>` : ''}
           </div>
         </div>`;
+      $('.where', dlg).addEventListener('toggle', (e) => { whereOpen = e.target.open; });
+      $('[data-plus]', dlg).addEventListener('click', (e) => {
+        moreOpen = !moreOpen;
+        $('#morePanel', dlg).hidden = !moreOpen; e.currentTarget.setAttribute('aria-expanded', moreOpen);
+      });
       $('.close', dlg).addEventListener('click', () => dlg.close());
       dlg.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => {
         store.setRating(it, Number(b.dataset.r)); render(); refreshBadges();
       }));
-      $('#detailCountry', dlg).addEventListener('change', (e) => { setCountry(e.target.value); render(); });
+      $('#detailCountry', dlg).addEventListener('change', (e) => { setCountry(e.target.value); render(); $('#detailCountry', dlg)?.focus(); });
       dlg.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => {
         store.setStatus(it, st === b.dataset.s ? null : b.dataset.s);
         // Added to "to watch": record right away where it streams, for future alerts.
         if (store.getEntry(it)?.status === 'towatch') store.setSnap(store.itemKey(it), alerts.snapshot(d, api.getRegion()));
-        render(); refreshBadges();
+        render(); $(`[data-s="${b.dataset.s}"]`, dlg)?.focus(); refreshBadges();
       }));
       $('[data-trailer]', dlg)?.addEventListener('click', () => {
         playing = !playing; render();
@@ -1449,6 +1579,7 @@ async function openDetail(type, id, opts = {}) {
         const on = !store.isHidden(it);
         store.setHidden(it, on);
         if (on) view.querySelectorAll(`.card[data-type="${type}"][data-id="${it.id}"]`).forEach((c) => c.remove());
+        if ($('#tonight') && !searching()) drawTonight();
         render(); $('[data-hide]', dlg)?.focus();
       });
       $('[data-share]', dlg).addEventListener('click', async () => {
@@ -1477,11 +1608,11 @@ function trackText(st, progress) {
 function trackBlock(it, d, entry) {
   const st = seriesState(entry?.progress, d);
   if (!entry?.follow) {
-    return `<div class="track"><h3>📺 ${t('trackTitle')}</h3><p class="hint">${t('trackHint')}</p><button type="button" data-follow>➕ ${t('follow')}</button></div>`;
+    return `<div class="track"><h3>${t('trackTitle')}</h3><p class="hint">${t('trackHint')}</p><button type="button" data-follow>➕ ${t('follow')}</button></div>`;
   }
   const p = entry.progress || { s: 0, e: 0 };
   const cur = st.seasons.find((x) => x.n === p.s);
-  return `<div class="track"><h3>📺 ${t('trackTitle')}</h3>
+  return `<div class="track"><h3>${t('trackTitle')}</h3>
     <p class="track-state">${esc(trackText(st, entry.progress))}</p>
     <div class="row">
       ${st.next && st.nextAired ? `<button type="button" class="primary" data-ep-next>✓ ${esc(t('epSeen')(epCode(st.next)))}</button>` : ''}
@@ -1551,7 +1682,7 @@ async function viewShows(all) {
         <div><strong>${esc(e.title)}</strong><p class="hint">${esc(trackText(st, e.progress))}</p>
           ${st.next && st.nextAired ? `<button type="button" class="ep-next" data-id="${e.id}">✓ ${esc(t('epSeen')(epCode(st.next)))}</button>` : ''}</div>
       </li>`).join('')}</ul>
-    ${soon.length ? `<h3>📅 ${t('calendar')}</h3><ul class="calendar">${soon.map(({ e, st }) => `<li><time datetime="${esc(st.upcoming.date)}">${esc(fmtDay(st.upcoming.date))}</time> <strong>${esc(e.title)}</strong> <span class="hint">${esc(epCode(st.upcoming))}</span></li>`).join('')}</ul>` : ''}`;
+    ${soon.length ? `<h3>${t('calendar')}</h3><ul class="calendar">${soon.map(({ e, st }) => `<li><time datetime="${esc(st.upcoming.date)}">${esc(fmtDay(st.upcoming.date))}</time> <strong>${esc(e.title)}</strong> <span class="hint">${esc(epCode(st.upcoming))}</span></li>`).join('')}</ul>` : ''}`;
   out.querySelectorAll('.ep-next').forEach((b) => b.addEventListener('click', () => {
     const r = ok.find((x) => String(x.e.id) === b.dataset.id);
     const p = nextEpisode(store.getEntry(r.e)?.progress, r.st.seasons);
@@ -1562,7 +1693,7 @@ async function viewShows(all) {
 
 // ---------- A list shared by someone else (#shared/m603.t1399...) ----------
 async function viewShared(refs) {
-  document.querySelectorAll('nav a').forEach((a) => a.classList.remove('on'));
+  document.querySelectorAll('header nav a').forEach((a) => a.classList.remove('on'));
   view.innerHTML = `<section class="toolbar"><h2>${esc(t('sharedTitle')(refs.length))}</h2></section><div id="sharedOut">${skeleton(t('loading'), Math.min(refs.length, 12))}</div>`;
   const items = [];
   for (let i = 0; i < refs.length; i += 6) {
@@ -1588,7 +1719,7 @@ async function viewShared(refs) {
 
 // ---------- Person page ----------
 async function viewPerson(id) {
-  document.querySelectorAll('nav a').forEach((a) => a.classList.remove('on'));
+  document.querySelectorAll('header nav a').forEach((a) => a.classList.remove('on'));
   view.innerHTML = `<section class="person-head"><div class="sk-face" aria-hidden="true"></div><div><div class="sk-line wide"></div><div class="sk-line"></div></div></section>${skeleton()}`;
   try {
     const p = await api.person(id);
@@ -1637,7 +1768,7 @@ async function viewPerson(id) {
   } catch (e) { view.innerHTML = errorBox(e); }
 }
 
-function refreshBadges() { if ((location.hash || '#mood') === '#lists') viewLists(); renderAlerts(); }
+function refreshBadges() { if ((location.hash || '#mood') === '#lists') viewLists(); else drawHomeList(); renderAlerts(); }
 
 // ---------- "To watch" alerts ----------
 const alertText = (a) => (a.kind === 'person' ? t('alertPerson')(a.name, a.title) : a.kind === 'season' ? t('alertSeason')(a.title, a.n)
@@ -1719,7 +1850,7 @@ const framed = typeof window !== 'undefined' && window.top !== window.self;
 function route() {
   if (framed) {
     document.querySelector('header nav')?.remove();
-    view.innerHTML = `<section class="panel"><h2>🎬 <a href="${esc(location.href.split('#')[0])}" target="_blank" rel="noopener">Ciné‑Envie ↗</a></h2></section>`;
+    view.innerHTML = `<section class="panel"><h2><a href="${esc(location.href.split('#')[0])}" target="_blank" rel="noopener">Choisis Ton Film ↗</a></h2></section>`;
     return;
   }
   const renamed = LEGACY_ROUTES[location.hash] || location.hash.replace(/^#personne\//, '#person/');
@@ -1739,7 +1870,7 @@ function route() {
   const person = /^#person\/(\d+)$/.exec(location.hash);
   if (person && api.hasCredential()) { viewPerson(person[1]); window.scrollTo(0, 0); return; }
   const h = ROUTES[location.hash] ? location.hash : '#mood';
-  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === h));
+  document.querySelectorAll('header nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === (h === '#genres' ? '#trending' : h)));
   if (!api.hasCredential() && h !== '#lists') return needKey();
   ROUTES[h]();
   window.scrollTo(0, 0);
@@ -1753,6 +1884,11 @@ view.addEventListener('click', (e) => {
 });
 $('#detail').addEventListener('click', (e) => { if (e.target.id === 'detail') e.target.close(); });
 window.addEventListener('hashchange', route);
+// "Mood" tapped while already on the page: clear the search and go back to the evening's picks.
+$('header nav a[href="#mood"]')?.addEventListener('click', () => {
+  if (!['', '#mood'].includes(location.hash)) return;
+  lastQuery = ''; lastTitle = ''; route();
+});
 
 applyTheme();
 setTv(resolveTv(store.getDisplay(), location.search));

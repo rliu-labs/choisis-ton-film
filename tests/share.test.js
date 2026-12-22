@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { titleLink, parseTitle, listLink, parseList, pickRandom, MAX_SHARED } from '../js/share.js';
 
-const BASE = 'https://example.org/cine-envie/';
+const BASE = 'https://example.org/choisis-ton-film/';
 
 test('title links', () => {
   const url = titleLink(BASE, { media_type: 'tv', id: 1399 });

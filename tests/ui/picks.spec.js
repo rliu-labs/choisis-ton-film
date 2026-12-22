@@ -5,18 +5,18 @@ const search = async (page, q) => {
   await page.goto('./#mood');
   await page.locator('#moodInput').fill(q);
   await page.locator('#moodInput').press('Enter');
-  await expect(page.locator('.picks .card')).toHaveCount(3);
+  await expect(page.locator('#moodOut .picks .card')).toHaveCount(3);
 };
 
 test('three picks with reasons, the rest on request', async ({ page, shot }) => {
   await search(page, 'comédie drôle');
-  await expect(page.locator('.picks .reason').first()).toBeVisible();
+  await expect(page.locator('#moodOut .picks .reason').first()).toBeVisible();
   await expect(page.locator('.all-res .card').first()).toBeHidden();
   await page.locator('.understood').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await shot('20-three-picks');
-  const first = await page.locator('.picks .card').first().getAttribute('data-id');
+  const first = await page.locator('#moodOut .picks .card').first().getAttribute('data-id');
   await page.locator('.three-next').click();
-  await expect(page.locator('.picks .card').first()).not.toHaveAttribute('data-id', first);
+  await expect(page.locator('#moodOut .picks .card').first()).not.toHaveAttribute('data-id', first);
   await page.locator('.all-btn').click();
   await expect(page.locator('.all-res .card').first()).toBeVisible();
 });

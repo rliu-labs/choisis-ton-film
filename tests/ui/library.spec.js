@@ -7,6 +7,7 @@ test('custom list, private note and rewatch on a title page', async ({ page, sho
   await dlg.locator('[data-s="seen"]').click();
   await dlg.locator('#addView').click();
   await expect(dlg.locator('.views li')).toHaveCount(1);
+  await dlg.locator('[data-plus]').click();
   await dlg.locator('#listName').fill('Halloween');
   await dlg.locator('#newList button').click();
   await expect(dlg.locator('[data-list][aria-pressed="true"]')).toHaveText('Halloween');
