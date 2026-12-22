@@ -1,0 +1,16 @@
+{
+  "name": "Escolhe o Teu Filme",
+  "short_name": "Escolhe o Teu Filme",
+  "description": "Sugestões de filmes e séries conforme a tua disposição, com tendências e uma lista para ver.",
+  "lang": "pt",
+  "start_url": "./#mood",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0d",
+  "theme_color": "#0a0a0d",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

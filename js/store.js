@@ -1,7 +1,7 @@
 // Local (browser) storage: language, country, TMDB key, "to watch" / "seen" lists, trending watch, alerts.
 const K = { push: 'cine.push', active: 'cine.activeProviders', providers: 'cine.providers', mediaType: 'cine.mediaType', lang: 'cine.lang', region: 'cine.region', key: 'cine.tmdbKey', list: 'cine.list', trend: 'cine.trendSeen', display: 'cine.display', theme: 'cine.theme', snaps: 'cine.watchSnaps', alerts: 'cine.alerts', filters: 'cine.filters', hidden: 'cine.hidden' };
 
-import { cleanNotes, cleanLists, cleanPeople, cleanItem, cleanRewatches, NOTE_MAX } from './library.js?v=27';
+import { cleanNotes, cleanLists, cleanPeople, cleanItem, cleanRewatches, NOTE_MAX } from './library.js?v=28';
 
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));

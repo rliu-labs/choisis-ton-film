@@ -1,20 +1,20 @@
-import { parseMood, scoreItem, genreMaps, buildProfile, moodGenres, dropCriteria } from './mood.js?v=27';
-import * as picks from './picks.js?v=27';
-import { newReleases, dayToTime, NOTE_MAX } from './library.js?v=27';
-import * as api from './tmdb.js?v=27';
-import * as store from './store.js?v=27';
-import { resolveTv, setTv, isTv } from './tv.js?v=27';
-import { qrSvg } from './qr.js?v=27';
-import * as pair from './pair.js?v=27';
-import * as alerts from './alerts.js?v=27';
-import * as party from './party.js?v=27';
-import * as push from './push.js?v=27';
-import { seriesState, nextEpisode, epCode } from './series.js?v=27';
-import { ERA_KEYS, RELEASES, SORTS, RUNTIMES, AGES, cleanFilters, activeCount, needsDiscover, discoverParams, inRelease, sortItems } from './filters.js?v=27';
-import { readFile, mergeRows, resolve as resolveImport, unzip } from './importers.js?v=27';
-import { yearStats, seenYears, missingRuntime } from './review.js?v=27';
-import { titleLink, parseTitle, listLink, parseList, pickRandom, MAX_SHARED } from './share.js?v=27';
-import { intlLang, t, getLang, setLang, LANGS, moodLabel, DEFAULT_LANG, guessCountry, countryOptions, countryName } from './i18n.js?v=27';
+import { parseMood, scoreItem, genreMaps, buildProfile, moodGenres, dropCriteria } from './mood.js?v=28';
+import * as picks from './picks.js?v=28';
+import { newReleases, dayToTime, NOTE_MAX } from './library.js?v=28';
+import * as api from './tmdb.js?v=28';
+import * as store from './store.js?v=28';
+import { resolveTv, setTv, isTv } from './tv.js?v=28';
+import { qrSvg } from './qr.js?v=28';
+import * as pair from './pair.js?v=28';
+import * as alerts from './alerts.js?v=28';
+import * as party from './party.js?v=28';
+import * as push from './push.js?v=28';
+import { seriesState, nextEpisode, epCode } from './series.js?v=28';
+import { ERA_KEYS, RELEASES, SORTS, RUNTIMES, AGES, cleanFilters, activeCount, needsDiscover, discoverParams, inRelease, sortItems } from './filters.js?v=28';
+import { readFile, mergeRows, resolve as resolveImport, unzip } from './importers.js?v=28';
+import { yearStats, seenYears, missingRuntime } from './review.js?v=28';
+import { titleLink, parseTitle, listLink, parseList, pickRandom, MAX_SHARED } from './share.js?v=28';
+import { intlLang, t, getLang, setLang, LANGS, moodLabel, DEFAULT_LANG, guessCountry, countryOptions, countryName } from './i18n.js?v=28';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -31,8 +31,20 @@ function applyLocale() {
   document.querySelectorAll('header nav a').forEach((a, i) => { if (t('nav')[i]) a.textContent = t('nav')[i]; });
   const last = $('nav a[href="#settings"]');
   if (last) last.textContent = t('settings');
+  applyAppName();
   renderFooter();
   renderLangMenu();
+}
+// The app name follows the language: header, tab title and name proposed when installing.
+// English is the static default (index.html, manifest.webmanifest).
+function applyAppName() {
+  const name = t('appName');
+  document.title = name;
+  const h1 = $('header h1');
+  if (h1) h1.textContent = name;
+  const manifest = getLang() === DEFAULT_LANG ? 'manifest.webmanifest' : `manifest.${getLang()}.webmanifest`;
+  $('link[rel="manifest"]')?.setAttribute('href', manifest);
+  $('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', name);
 }
 // Light / dark theme: data-theme attribute on <html> (absent = follow the system).
 const darkQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
@@ -1147,7 +1159,7 @@ function viewLists() {
     const box = $('#listShareBox');
     if (box.innerHTML) { box.innerHTML = ''; return; }
     const url = listLink(location.origin + location.pathname, items);
-    const how = await shareLink(url, 'Choisis Ton Film', t('shareListText')(Math.min(items.length, MAX_SHARED)));
+    const how = await shareLink(url, t('appName'), t('shareListText')(Math.min(items.length, MAX_SHARED)));
     if (how === 'copied' || how === 'qr') box.innerHTML = shareBox(url, how);
   });
   if (listTab === 'taste') viewTaste(all);
@@ -1181,7 +1193,7 @@ function viewCustom() {
     if (box.innerHTML) { box.innerHTML = ''; return; }
     const items = Object.values(store.getLists().find((l) => l.id === b.dataset.sharel)?.items || {});
     const url = listLink(location.origin + location.pathname, items); // titles only: no list name, no note
-    const how = await shareLink(url, 'Choisis Ton Film', t('shareListText')(Math.min(items.length, MAX_SHARED)));
+    const how = await shareLink(url, t('appName'), t('shareListText')(Math.min(items.length, MAX_SHARED)));
     if (how === 'copied' || how === 'qr') box.innerHTML = shareBox(url, how);
   }));
 }
@@ -1354,7 +1366,7 @@ function renderPush(msg = '') {
         <p class="hint" id="pushMsg" role="status">${esc(msg)}</p></div>
     </div>`;
   $('#pushTest').addEventListener('click', async () => {
-    try { await push.notify(topic, { title: 'Choisis Ton Film', message: t('pushTestMsg'), tags: ['tada'] }); renderPush(t('pushSent')); } catch (e) { renderPush(`${t('pairErr')} (${e.message})`); }
+    try { await push.notify(topic, { title: t('appName'), message: t('pushTestMsg'), tags: ['tada'] }); renderPush(t('pushSent')); } catch (e) { renderPush(`${t('pairErr')} (${e.message})`); }
     $('#pushTest')?.focus();
   });
   $('#pushOff').addEventListener('click', () => { store.setPush(''); renderPush(); $('#pushOn')?.focus(); });
@@ -1850,7 +1862,7 @@ const framed = typeof window !== 'undefined' && window.top !== window.self;
 function route() {
   if (framed) {
     document.querySelector('header nav')?.remove();
-    view.innerHTML = `<section class="panel"><h2><a href="${esc(location.href.split('#')[0])}" target="_blank" rel="noopener">Choisis Ton Film ↗</a></h2></section>`;
+    view.innerHTML = `<section class="panel"><h2><a href="${esc(location.href.split('#')[0])}" target="_blank" rel="noopener">${esc(t('appName'))} ↗</a></h2></section>`;
     return;
   }
   const renamed = LEGACY_ROUTES[location.hash] || location.hash.replace(/^#personne\//, '#person/');

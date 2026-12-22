@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The app name follows the language**: Choose Your Movie, Khtar Film Dyalek, Wähl Deinen Film, Elige Tu Película, Choisis Ton Film, Scegli il Tuo Film, Escolhe o Teu Filme. The header, the tab title, the shared and notification titles and the name proposed at install time all follow the chosen language. An app already installed keeps the name it had. The repository and the site address do not change.
 - **New name: Choisis Ton Film** (was Ciné‑Envie). The repository and the site address change with it: `rliu-labs.github.io/choisis-ton-film`. Saved data is kept (same storage keys, same origin); an app installed on an iPhone has its own storage, so export the lists first and install again.
 - **New "dark theatre" design** on phones, computers and TVs: deep black, a single amber accent, light headings, no decorative emojis. Dark is now the default theme; Light and Auto stay in the settings.
 - **Home page**: the question and the search field first, then **three picks for tonight** (they change every evening; "Three others" goes on) and **my list** at the bottom. The picks use the chosen type, services, filters and company; tastes and lists are only applied in the browser.
