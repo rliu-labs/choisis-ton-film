@@ -1,11 +1,11 @@
 <p align="center"><a href="README.md">English</a> · <b>Darija</b> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a></p>
 
 <p align="center">
-  <img src="docs/banner.drj.svg" alt="Ciné‑Envie : gol chno bghiti tchouf, w l'appli katl9a lik l film wla l msalsal" width="100%">
+  <img src="docs/banner.drj.svg" alt="Choisis Ton Film : gol chno bghiti tchouf, w l'appli katl9a lik l film wla l msalsal" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://rliu-labs.github.io/cine-envie/"><b>▶ Jereb l'appli</b></a>
+  <a href="https://rliu-labs.github.io/choisis-ton-film/"><b>▶ Jereb l'appli</b></a>
   ·
   <a href="#chno-kaydir">Chno kaydir</a>
   ·
@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://rliu-labs.github.io/cine-envie/"><img alt="Démo en ligne" src="https://img.shields.io/badge/démo-en_ligne-e5484d?style=flat-square"></a>
-  <a href="https://github.com/rliu-labs/cine-envie/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/rliu-labs/cine-envie/tests.yml?branch=main&label=tests&style=flat-square"></a>
+  <a href="https://rliu-labs.github.io/choisis-ton-film/"><img alt="Démo en ligne" src="https://img.shields.io/badge/démo-en_ligne-e5484d?style=flat-square"></a>
+  <a href="https://github.com/rliu-labs/choisis-ton-film/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/rliu-labs/choisis-ton-film/tests.yml?branch=main&label=tests&style=flat-square"></a>
   <img alt="PWA" src="https://img.shields.io/badge/PWA-installable-5a0fc8?style=flat-square">
   <img alt="0 dépendance" src="https://img.shields.io/badge/dépendances-0-3fb67d?style=flat-square">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-modules_natifs-f7df1e?style=flat-square&logo=javascript&logoColor=black">
@@ -27,7 +27,7 @@
 
 ---
 
-**Ciné‑Envie** kayjaweb 3la so2al dyal kol lila : *« chno nchoufo ? »*.
+**Choisis Ton Film** kayjaweb 3la so2al dyal kol lila : *« chno nchoufo ? »*.
 Katkteb chno bghiti b7al ila katgoulha l sa7bek, **b darija, fransawiya, engliziya, sbanyoliya, almaniya, taliyaniya wla portugaliya**, w l'appli kat9tare7 3lik aflam w msalsalat li kayjiw m3a dou9ek, w **fin tchoufhom b l9anoun f bladek** (ta9riban 140 blad).
 
 > « bghit chi film dyal d7k w fih lghaz »
@@ -36,7 +36,7 @@ Katkteb chno bghiti b7al ila katgoulha l sa7bek, **b darija, fransawiya, englizi
 Hiya application web katinstalla (PWA), bla serveur, bla compte, bla dépendances : ghir HTML, CSS w JavaScript natif.
 
 <p align="center">
-  <img src="docs/home.drj.png" alt="L'écran dyal l bdya f Ciné‑Envie" width="760">
+  <img src="docs/home.drj.png" alt="L'écran dyal l bdya f Choisis Ton Film" width="760">
 </p>
 
 ## Chno kaydir
@@ -160,7 +160,7 @@ Mn ba3d, kol résultat kayakhod n9ta : +3 3la kol genre bghitih, −6 3la kol ge
 
 ## Aman w khousousiya
 
-Ciné‑Envie mdayra bach ma t3ref 7tta 7aja 3lik.
+Choisis Ton Film mdayra bach ma t3ref 7tta 7aja 3lik.
 
 | | |
 |---|---|
@@ -178,8 +178,8 @@ L9iti chi faille ? Chouf [SECURITY.md](SECURITY.md) bach tgoulha b sir.
 ## Khdem biha f local
 
 ```bash
-git clone https://github.com/rliu-labs/cine-envie.git
-cd cine-envie
+git clone https://github.com/rliu-labs/choisis-ton-film.git
+cd choisis-ton-film
 python3 -m http.server 8000   # wla : npm start
 ```
 
@@ -212,8 +212,8 @@ Disponibilités streaming : [JustWatch](https://www.justwatch.com/), 3la API dya
 
 Icône : pictogramme « clapperboard » mn [Lucide](https://lucide.dev) (licence ISC, chouf [icons/LICENSE-lucide.txt](icons/LICENSE-lucide.txt)).
 
-Netflix, Prime Video, Disney+ w smiyat w logos dyal plateformes khrin homa marques dyal moualin dyalhom. Ciné‑Envie ma3ndha 7ta 3ala9a m3a had les services, wla m3a TMDB wla JustWatch.
+Netflix, Prime Video, Disney+ w smiyat w logos dyal plateformes khrin homa marques dyal moualin dyalhom. Choisis Ton Film ma3ndha 7ta 3ala9a m3a had les services, wla m3a TMDB wla JustWatch.
 
-Mentions légales : projet perso, batel w machi commercial, nachro rliu-labs, w l hébergeur howa GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Contact : [issues GitHub](https://github.com/rliu-labs/cine-envie/issues).
+Mentions légales : projet perso, batel w machi commercial, nachro rliu-labs, w l hébergeur howa GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Contact : [issues GitHub](https://github.com/rliu-labs/choisis-ton-film/issues).
 
 Code ta7t licence [MIT](LICENSE).

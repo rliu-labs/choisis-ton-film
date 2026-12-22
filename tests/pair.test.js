@@ -48,6 +48,6 @@ test('send then receive through the relay (mocked relay)', async () => {
 
 test('QR code: size follows length, limit enforced', () => {
   assert.equal(qrMatrix('hi').length, 21);
-  assert.equal(qrMatrix('https://rliu-labs.github.io/cine-envie/#pair=cine-abcdefghijklmnopqrstuvwx.abcdefghijklmnopqrstuv').length, 41); // version 6
+  assert.equal(qrMatrix('https://rliu-labs.github.io/choisis-ton-film/#pair=cine-abcdefghijklmnopqrstuvwx.abcdefghijklmnopqrstuv').length, 41); // version 6
   assert.throws(() => qrMatrix('x'.repeat(300)));
 });

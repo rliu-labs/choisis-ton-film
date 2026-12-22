@@ -100,7 +100,7 @@ function personData(id) {
   return {
     ...p,
     profile_path: `/face-${p.id}.jpg`,
-    biography: `${p.name} est une figure inventée pour les tests de Ciné-Envie. `.repeat(14).trim(),
+    biography: `${p.name} est une figure inventée pour les tests de Choisis Ton Film. `.repeat(14).trim(),
     combined_credits: {
       cast: ALL.slice(0, 14).map((it, i) => ({ ...it, character: `Rôle ${i + 1}` })),
       crew: [{ ...MOVIES[5], job: 'Director' }],

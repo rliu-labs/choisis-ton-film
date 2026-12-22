@@ -56,5 +56,11 @@ export async function settle(page) {
   await page.evaluate(() => document.fonts?.ready);
 }
 
+// Mood page: opens one of the folded filter panels ('type', 'services' or 'filters').
+export const openFilters = async (page, key = 'filters') => {
+  await page.locator(`[data-panel="${key}"]`).click();
+  await expect(page.locator(`#fp-${key}`)).toBeVisible();
+};
+
 export const isTv = (testInfo) => testInfo.project.name === 'tv';
 export const isPhone = (testInfo) => testInfo.project.name === 'phone';

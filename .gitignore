@@ -13,6 +13,7 @@ npm-debug.log*
 .env
 .env.*
 cine-envie-*.json
+choisis-ton-film-*.json
 cinematheque-*.json
 
 # UI test output

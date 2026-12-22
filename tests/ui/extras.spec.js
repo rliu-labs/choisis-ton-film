@@ -1,5 +1,5 @@
 // Length, age, free and "already seen" filters, "Not for me", "Pick for me" and sharing.
-import { test, expect, isTv } from './fixtures.js';
+import { test, expect, isTv, openFilters } from './fixtures.js';
 
 const discoverCalls = (context) => context.tmdbCalls.urls.filter((u) => u.pathname.endsWith('/discover/movie'));
 const search = async (page, q) => {
@@ -11,11 +11,11 @@ const search = async (page, q) => {
 test('length, age and free filters reach TMDB', async ({ page, context, shot }, testInfo) => {
   await page.goto('./#mood');
   await search(page, 'un film drôle');
-  await page.locator('#datePanel summary').click();
+  await openFilters(page);
   await page.locator('.dchip[data-k="runtime"][data-v="90"]').click();
   await page.locator('.dchip[data-k="age"][data-v="kids"]').click();
   await page.locator('.dchip[data-k="price"][data-v="free"]').click();
-  await expect(page.locator('#datePanel .dcount')).toHaveText('3');
+  await expect(page.locator('#filterBox .dcount')).toHaveText('3');
   await expect.poll(() => discoverCalls(context).at(-1).searchParams.get('with_watch_monetization_types')).toBe('free|ads');
   const last = discoverCalls(context).at(-1).searchParams;
   expect(last.get('with_runtime.lte')).toBe('90');
@@ -23,7 +23,7 @@ test('length, age and free filters reach TMDB', async ({ page, context, shot }, 
   expect(last.get('certification.lte')).toBe('U');
   expect(last.get('with_watch_providers')).toBeNull();
   await expect(page.locator('#moodOut .understood')).toContainText(/gratuit/i);
-  if (!isTv(testInfo)) await page.locator('#datePanel').scrollIntoViewIfNeeded();
+  if (!isTv(testInfo)) await page.locator('#fp-filters').scrollIntoViewIfNeeded();
   await shot('21-filters');
 });
 
@@ -34,6 +34,7 @@ test('"Not for me" and "Hide seen" remove titles from suggestions', async ({ pag
   const name = await first.getAttribute('title');
   await first.click();
   const dlg = page.locator('#detail');
+  await dlg.locator('[data-plus]').click();
   await dlg.locator('[data-hide]').click();
   await expect(dlg.locator('[data-hide]')).toHaveAttribute('aria-pressed', 'true');
   await dlg.locator('.close').click();
@@ -49,7 +50,7 @@ test('"Not for me" and "Hide seen" remove titles from suggestions', async ({ pag
   await dlg.locator('[data-s="seen"]').click();
   await dlg.locator('.close').click();
   await expect(page.locator(`#moodOut .all-res .card[title="${seenName}"]`)).toHaveCount(1);
-  await page.locator('#datePanel summary').click();
+  await openFilters(page);
   await page.locator('.dchip[data-k="seen"][data-v="hide"]').click();
   await expect(page.locator('#moodOut .card').first()).toBeVisible();
   await expect(page.locator(`#moodOut .card[title="${seenName}"]`)).toHaveCount(0);

@@ -1,11 +1,11 @@
 <p align="center"><a href="README.md">English</a> · <a href="README.drj.md">Darija</a> · <a href="README.de.md">Deutsch</a> · <b>Español</b> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a></p>
 
 <p align="center">
-  <img src="docs/banner.es.svg" alt="Ciné‑Envie: di lo que te apetece ver y la app encuentra la película o la serie" width="100%">
+  <img src="docs/banner.es.svg" alt="Choisis Ton Film: di lo que te apetece ver y la app encuentra la película o la serie" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://rliu-labs.github.io/cine-envie/"><b>▶ Probar la app</b></a>
+  <a href="https://rliu-labs.github.io/choisis-ton-film/"><b>▶ Probar la app</b></a>
   ·
   <a href="#funciones">Funciones</a>
   ·
@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://rliu-labs.github.io/cine-envie/"><img alt="Demo en línea" src="https://img.shields.io/badge/demo-en_línea-e5484d?style=flat-square"></a>
-  <a href="https://github.com/rliu-labs/cine-envie/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/rliu-labs/cine-envie/tests.yml?branch=main&label=tests&style=flat-square"></a>
+  <a href="https://rliu-labs.github.io/choisis-ton-film/"><img alt="Demo en línea" src="https://img.shields.io/badge/demo-en_línea-e5484d?style=flat-square"></a>
+  <a href="https://github.com/rliu-labs/choisis-ton-film/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/rliu-labs/choisis-ton-film/tests.yml?branch=main&label=tests&style=flat-square"></a>
   <img alt="PWA" src="https://img.shields.io/badge/PWA-instalable-5a0fc8?style=flat-square">
   <img alt="Cero dependencias" src="https://img.shields.io/badge/dependencias-0-3fb67d?style=flat-square">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-módulos_nativos-f7df1e?style=flat-square&logo=javascript&logoColor=black">
@@ -27,7 +27,7 @@
 
 ---
 
-**Ciné‑Envie** responde a la pregunta de todas las noches: *«¿qué vemos?»*.
+**Choisis Ton Film** responde a la pregunta de todas las noches: *«¿qué vemos?»*.
 Escribes lo que te apetece como se lo dirías a un amigo, **en español, inglés, francés, alemán, italiano, portugués o darija marroquí**, y la app te propone películas y series que encajan, con **dónde verlas legalmente en tu país** (unos 140 países).
 
 > «Una noche tranquila, divertida y con misterio, como Puñales por la espalda»
@@ -36,7 +36,7 @@ Escribes lo que te apetece como se lo dirías a un amigo, **en español, inglés
 Es una aplicación web instalable (PWA), sin servidor, sin cuenta y sin dependencias: HTML, CSS y JavaScript nativo.
 
 <p align="center">
-  <img src="docs/home.es.png" alt="Pantalla de inicio de Ciné‑Envie" width="760">
+  <img src="docs/home.es.png" alt="Pantalla de inicio de Choisis Ton Film" width="760">
 </p>
 
 ## Funciones
@@ -163,7 +163,7 @@ El **perfil de gustos** se suma a esta puntuación: cada nota da a sus géneros 
 
 ## Seguridad y privacidad
 
-Ciné‑Envie está pensado para no saber nada de ti.
+Choisis Ton Film está pensado para no saber nada de ti.
 
 | | |
 |---|---|
@@ -181,8 +181,8 @@ Ciné‑Envie está pensado para no saber nada de ti.
 ## Ejecutar en local
 
 ```bash
-git clone https://github.com/rliu-labs/cine-envie.git
-cd cine-envie
+git clone https://github.com/rliu-labs/choisis-ton-film.git
+cd choisis-ton-film
 python3 -m http.server 8000   # o: npm start
 ```
 
@@ -215,8 +215,8 @@ Disponibilidad en streaming: [JustWatch](https://www.justwatch.com/), a través 
 
 Icono: pictograma «clapperboard» de [Lucide](https://lucide.dev) (licencia ISC, ver [icons/LICENSE-lucide.txt](icons/LICENSE-lucide.txt)).
 
-Netflix, Prime Video, Disney+ y los demás nombres y logotipos de plataformas son marcas de sus respectivos propietarios. Ciné‑Envie no está afiliado a ninguno de estos servicios, ni a TMDB o JustWatch.
+Netflix, Prime Video, Disney+ y los demás nombres y logotipos de plataformas son marcas de sus respectivos propietarios. Choisis Ton Film no está afiliado a ninguno de estos servicios, ni a TMDB o JustWatch.
 
-Aviso legal: proyecto personal, gratuito y sin fines comerciales, publicado por rliu-labs y alojado por GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, EE. UU.). Contacto: [issues de GitHub](https://github.com/rliu-labs/cine-envie/issues).
+Aviso legal: proyecto personal, gratuito y sin fines comerciales, publicado por rliu-labs y alojado por GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, EE. UU.). Contacto: [issues de GitHub](https://github.com/rliu-labs/choisis-ton-film/issues).
 
 Código bajo licencia [MIT](LICENSE).

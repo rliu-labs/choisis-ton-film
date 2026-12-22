@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest! Ciné‑Envie is a small personal project, but ideas and fixes are welcome.
+Thanks for your interest! Choisis Ton Film is a small personal project, but ideas and fixes are welcome.
 
 ## How to
 1. Open an issue (bug or idea) before a large change.
