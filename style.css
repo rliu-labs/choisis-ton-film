@@ -424,3 +424,14 @@ html.tv .share-box .qr { width: min(14rem, 18vw); }
 .saga small { color: var(--mut); margin-left: .4rem; }
 .saga-missing { color: var(--new); }
 :root[data-theme="light"] .saga-missing { color: var(--err-fg); }
+
+/* Followed people, custom lists, private note and viewings. */
+.follow-row { margin: .5rem 0; }
+.people { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.people .btn { display: flex; align-items: center; gap: .6rem; }
+.people img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.views ul { list-style: none; padding: 0; margin: .4rem 0; }
+.mylists .chip.on { color: #fff; }
+.note textarea { width: 100%; font: inherit; color: var(--fg); background: var(--bg2); border: 1px solid var(--bg3); border-radius: var(--r); padding: .6rem .8rem; resize: vertical; }
+input[type=date] { flex: 0 1 auto; }
+.follow-hint { color: var(--mut); }

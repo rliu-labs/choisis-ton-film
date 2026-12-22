@@ -73,6 +73,9 @@ Es ist eine installierbare Web-App (PWA) ohne Server, ohne Konto und ohne Abhän
 | 🏷️ **Entfernbare Schlagwörter** | Was die App verstanden hat, steht als Schlagwörter da: × entfernt eines. |
 | 👪 **Mit wem?** | Allein, zu zweit, Familie oder Freunde. Familienabende bleiben bei Freigaben für alle. Die Wahl wird nie gespeichert. |
 | 🎞️ **Reihen in Folge** | Die Filmseite zeigt die Reihe nach Erscheinungsdatum und den Teil, der dir fehlt. |
+| ⭐ **Personen folgen** | Folge Schauspielern oder Regisseuren und erfahre, wenn Neues erscheint. |
+| 🗂️ **Eigene Listen und private Notizen** | Lege Listen an und notiere dir etwas zu einem Titel. Notizen werden nie geteilt oder per QR gesendet. |
+| 🔁 **Erneut gesehen** | Halte das Datum jedes erneuten Ansehens fest. |
 
 ## Läuft auf jedem Bildschirm
 

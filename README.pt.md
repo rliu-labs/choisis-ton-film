@@ -73,6 +73,9 @@ Escreves o que te apetece ver como dirias a um amigo, **em português, inglês, 
 | 🏷️ **Etiquetas removíveis** | O que a app percebeu aparece em etiquetas: × para retirar uma. |
 | 👪 **Com quem?** | Sozinho, a dois, em família ou com amigos. Em família, só para todos. A escolha nunca é guardada. |
 | 🎞️ **Sagas por ordem** | A ficha de um filme mostra a saga por data de estreia e a parte que te falta. |
+| ⭐ **Seguir pessoas** | Segue um ator ou realizador e recebe um aviso quando estrear algo novo. |
+| 🗂️ **Listas próprias e notas privadas** | Cria as tuas listas e anota um título. As notas nunca são partilhadas nem enviadas por QR. |
+| 🔁 **Revisionamentos** | Guarda a data de cada vez que revês um título. |
 
 ## Compatível com todos os ecrãs
 

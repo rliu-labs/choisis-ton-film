@@ -73,6 +73,9 @@ C'est une application web installable (PWA), sans serveur, sans compte, sans dé
 | 🏷️ **Étiquettes retirables** | Ce que l'appli a compris s'affiche en étiquettes : un × pour en retirer une. |
 | 👪 **Avec qui ?** | Seul, à deux, en famille ou entre amis. En famille, les titres restent tous publics. Le choix n'est jamais enregistré. |
 | 🎞️ **Sagas dans l'ordre** | La fiche d'un film liste sa saga par date de sortie et signale le volet qui te manque. |
+| ⭐ **Suivre des personnes** | Suis un acteur ou un réalisateur : une alerte quand une nouveauté sort. |
+| 🗂️ **Listes perso et notes privées** | Crée tes listes et note un titre pour toi. Les notes ne sont jamais partagées ni envoyées par QR code. |
+| 🔁 **Revisionnages** | Garde la date de chaque fois où tu revois un titre. |
 
 ## Compatible avec tous les écrans
 

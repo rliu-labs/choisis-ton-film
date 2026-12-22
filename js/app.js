@@ -1,5 +1,6 @@
 import { parseMood, scoreItem, genreMaps, buildProfile, moodGenres, dropCriteria } from './mood.js?v=26';
 import * as picks from './picks.js?v=26';
+import { newReleases, dayToTime, NOTE_MAX } from './library.js?v=26';
 import * as api from './tmdb.js?v=26';
 import * as store from './store.js?v=26';
 import { resolveTv, setTv, isTv } from './tv.js?v=26';
@@ -1032,10 +1033,10 @@ function viewLists() {
   view.innerHTML = `
     <section class="toolbar">
       <h2>${t('library')}</h2>
-      <div class="seg">${[['towatch', `${t('toWatch')} (${count('towatch')})`], ['seen', `${t('seenP')} (${count('seen')})`], ['shows', `📺 ${t('showsTab')}`], ['taste', t('taste')], ['year', `📊 ${t('myYear')}`]].map(([v, l]) => `<button data-v="${v}" class="${v === listTab ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['towatch', `${t('toWatch')} (${count('towatch')})`], ['seen', `${t('seenP')} (${count('seen')})`], ['shows', `📺 ${t('showsTab')}`], ['custom', `🗂️ ${t('customTab')}`], ['people', `⭐ ${t('peopleTab')}`], ['taste', t('taste')], ['year', `📊 ${t('myYear')}`]].map(([v, l]) => `<button data-v="${v}" class="${v === listTab ? 'on' : ''}">${l}</button>`).join('')}</div>
     </section>
     ${['towatch', 'seen'].includes(listTab) && items.length ? `<div class="row list-share"><button type="button" id="shareList">🔗 ${t('shareList')}</button></div><div id="listShareBox"></div>` : ''}
-    <div id="listOut">${['taste', 'year', 'shows'].includes(listTab) ? '' : grid(items, (it) => ({ rating: it.rating }))}</div>`;
+    <div id="listOut">${['taste', 'year', 'shows', 'custom', 'people'].includes(listTab) ? '' : grid(items, (it) => ({ rating: it.rating }))}</div>`;
   view.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { listTab = b.dataset.v; viewLists(); }));
   $('#shareList')?.addEventListener('click', async () => {
     const box = $('#listShareBox');
@@ -1047,6 +1048,37 @@ function viewLists() {
   if (listTab === 'taste') viewTaste(all);
   if (listTab === 'year') viewYear(all);
   if (listTab === 'shows') viewShows(all);
+  if (listTab === 'custom') viewCustom();
+  if (listTab === 'people') viewPeople();
+}
+
+function viewPeople() {
+  const people = Object.values(store.getPeople()).sort((a, b) => a.name.localeCompare(b.name));
+  $('#listOut').innerHTML = people.length
+    ? `<ul class="people">${people.map((p) => `<li><a class="btn" href="#person/${p.id}">${p.profile_path ? `<img src="${esc(`${api.IMG}w92${p.profile_path}`)}" alt="">` : ''}${esc(p.name)}</a></li>`).join('')}</ul>`
+    : `<p class="empty">${t('noPeople')}</p>`;
+}
+
+function viewCustom() {
+  const lists = store.getLists();
+  const out = $('#listOut');
+  out.innerHTML = lists.length ? lists.map((l) => `<section class="custom"><div class="toolbar"><h3>${esc(l.name)} (${Object.keys(l.items).length})</h3>
+      ${Object.keys(l.items).length ? `<button type="button" data-sharel="${esc(l.id)}">🔗 ${t('shareList')}</button>` : ''}
+      <button type="button" class="link" data-del="${esc(l.id)}">${t('deleteList')}</button></div>
+      <div class="sharebox-l"></div>${grid(Object.values(l.items))}</section>`).join('') : `<p class="empty">${t('noCustom')}</p>`;
+  out.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+    // Two presses: the first one asks for confirmation.
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('confirmDelete'); return; }
+    store.deleteList(b.dataset.del); viewLists();
+  }));
+  out.querySelectorAll('[data-sharel]').forEach((b) => b.addEventListener('click', async () => {
+    const box = b.closest('.custom').querySelector('.sharebox-l');
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    const items = Object.values(store.getLists().find((l) => l.id === b.dataset.sharel)?.items || {});
+    const url = listLink(location.origin + location.pathname, items); // titles only: no list name, no note
+    const how = await shareLink(url, 'Ciné‑Envie', t('shareListText')(Math.min(items.length, MAX_SHARED)));
+    if (how === 'copied' || how === 'qr') box.innerHTML = shareBox(url, how);
+  }));
 }
 
 // ---------- "My year": what was seen in a year ----------
@@ -1202,7 +1234,7 @@ function renderPush(msg = '') {
   if (!box) return;
   const topic = store.getPush();
   if (!topic) {
-    box.innerHTML = `<p class="hint">${t('pushHint')}</p><button type="button" id="pushOn">🔔 ${t('pushOn')}</button>`;
+    box.innerHTML = `<p class="hint">${t('pushHint')}</p><p class="hint">${t('pushNames')}</p><button type="button" id="pushOn">🔔 ${t('pushOn')}</button>`;
     $('#pushOn').addEventListener('click', () => { store.setPush(push.newTopic()); renderPush(); $('#pushTest')?.focus(); });
     return;
   }
@@ -1212,7 +1244,7 @@ function renderPush(msg = '') {
       <div class="qr">${qrSvg(url, { label: t('pushTitle') })}</div>
       <div><ol>${t('pushSteps').map((x) => `<li>${x}</li>`).join('')}</ol>
         <p class="hint">${t('pushTopic')} <code>${esc(topic)}</code></p>
-        <p class="warn" role="note">${t('pushPrivacy')}</p>
+        <p class="warn" role="note">${t('pushPrivacy')} ${t('pushNames')}</p>
         <div class="row"><button type="button" id="pushTest">${t('pushTest')}</button><button type="button" class="link" id="pushOff">${t('pushOff')}</button></div>
         <p class="hint" id="pushMsg" role="status">${esc(msg)}</p></div>
     </div>`;
@@ -1311,6 +1343,41 @@ async function openDetail(type, id, opts = {}) {
           <span class="num">${p.n}</span> <strong>${esc(p.title)}</strong>
           <small>${esc(year(p)) || '—'}${p.seen ? ` · ✓ ${t('seen')}` : ''}${p.released ? '' : ` · ${t('soon')}`}</small></button></li>`).join('')}</ol></section>`;
     };
+    const fmtDate = (ms) => new Intl.DateTimeFormat(intlLang(), { dateStyle: 'medium' }).format(new Date(ms));
+    // Viewings, custom lists and private note.
+    const mineBlock = (entry) => {
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const views = entry?.status === 'seen' ? `<section class="views"><h3>${t('viewingsT')}</h3>
+        ${entry.seenAt ? `<p class="hint">${esc(t('firstSeen')(fmtDate(entry.seenAt)))}</p>` : ''}
+        ${(entry.rewatches || []).length ? `<ul>${entry.rewatches.map((x) => `<li>${esc(t('rewatched')(fmtDate(x)))} <button type="button" class="link" data-unview="${x}" aria-label="${esc(t('removeTag')(fmtDate(x)))}">✕</button></li>`).join('')}</ul>` : ''}
+        <div class="row"><input type="date" id="viewDate" value="${today}" max="${today}" aria-label="${esc(t('rewatchDate'))}"><button type="button" id="addView">${t('addRewatch')}</button></div></section>` : '';
+      const lists = store.getLists();
+      const k = store.itemKey(it);
+      return `${views}<section class="mylists"><h3>${t('inMyLists')}</h3>
+          <div class="chips">${lists.map((l) => `<button type="button" class="chip ${l.items[k] ? 'on' : ''}" data-list="${esc(l.id)}" aria-pressed="${!!l.items[k]}">${esc(l.name)}</button>`).join('')}</div>
+          <form class="row" id="newList"><input id="listName" maxlength="60" placeholder="${esc(t('newListPh'))}" aria-label="${esc(t('newListPh'))}"><button>${t('createList')}</button></form></section>
+        <section class="note"><h3><label for="noteText">${t('noteT')}</label></h3>
+          <textarea id="noteText" rows="3" maxlength="${NOTE_MAX}">${esc(store.getNote(it))}</textarea>
+          <p class="hint">${t('noteHint')}</p></section>`;
+    };
+    const bindMine = () => {
+      $('#addView', dlg)?.addEventListener('click', () => {
+        const time = dayToTime($('#viewDate', dlg).value);
+        if (time && time <= Date.now() + 86400000) { store.setRewatch(it, time, true); render(); $('#addView', dlg).focus(); }
+      });
+      dlg.querySelectorAll('[data-unview]').forEach((b) => b.addEventListener('click', () => { store.setRewatch(it, Number(b.dataset.unview), false); render(); $('#addView', dlg)?.focus(); }));
+      dlg.querySelectorAll('[data-list]').forEach((b) => b.addEventListener('click', () => {
+        store.toggleInList(b.dataset.list, it); render(); $(`[data-list="${b.dataset.list}"]`, dlg)?.focus(); refreshBadges();
+      }));
+      $('#newList', dlg).addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = store.createList($('#listName', dlg).value);
+        if (!id) return;
+        store.toggleInList(id, it); render(); $(`[data-list="${id}"]`, dlg)?.focus(); refreshBadges();
+      });
+      $('#noteText', dlg).addEventListener('input', (e) => store.setNote(it, e.target.value)); // saved as you type
+    };
     const render = () => {
       const entry = store.getEntry(it);
       const st = entry?.status;
@@ -1348,6 +1415,7 @@ async function openDetail(type, id, opts = {}) {
               ${myRating ? `<button class="link" data-r="0">${t('clearRate')}</button>` : ''}
             </div>
             ${type === 'tv' ? trackBlock(it, d, entry) : ''}
+            ${mineBlock(entry)}
             ${sagaBlock()}
             ${castBlock}
             <div class="row where"><h3>${t('whereIn')}</h3>${countrySelect('detailCountry')}</div>
@@ -1389,6 +1457,7 @@ async function openDetail(type, id, opts = {}) {
         if (how === 'copied' || how === 'qr') { shared = how; render(); $('[data-share]', dlg)?.focus(); }
       });
       $('[data-reroll]', dlg)?.addEventListener('click', () => opts.reroll());
+      bindMine();
       if (type === 'tv') bindTrack(dlg, it, d, () => { render(); refreshBadges(); });
       $('[data-more]', dlg).addEventListener('click', () => {
         dlg.close(); lastQuery = t('likeQ')(titleOf(d)); location.hash = '#mood'; route();
@@ -1547,12 +1616,20 @@ async function viewPerson(id) {
         <div>
           <h2>${esc(p.name)}</h2>
           ${life ? `<p class="hint">${esc(life)}</p>` : ''}
+          <div class="row follow-row"><button type="button" id="followPerson" aria-pressed="${!!store.getPeople()[p.id]}" class="${store.getPeople()[p.id] ? 'primary' : ''}">${store.getPeople()[p.id] ? t('following') : t('followPerson')}</button><span class="follow-hint">${t('followHint')}</span></div>
           ${bio ? (short === bio ? `<p class="bio">${esc(bio)}</p>` : `<p class="bio" id="bio">${esc(short)}</p><button type="button" class="link" id="bioMore">${t('readMore')}</button>`) : ''}
         </div>
       </section>
       <h3>${t('filmography')(all.length)}</h3>
       <div id="personOut"></div>`;
     $('#personBack').addEventListener('click', () => { if (history.length > 1) history.back(); else { location.hash = '#mood'; } });
+    $('#followPerson').addEventListener('click', (e) => {
+      const on = !store.getPeople()[p.id];
+      store.followPerson(p, on);
+      e.target.textContent = on ? t('following') : t('followPerson');
+      e.target.classList.toggle('primary', on); e.target.setAttribute('aria-pressed', on);
+      renderAlerts();
+    });
     $('#bioMore')?.addEventListener('click', (e) => { $('#bio').textContent = bio; e.target.remove(); });
     let k = 0;
     const page = (n) => all.slice(n * 30, n * 30 + 30);
@@ -1563,7 +1640,7 @@ async function viewPerson(id) {
 function refreshBadges() { if ((location.hash || '#mood') === '#lists') viewLists(); renderAlerts(); }
 
 // ---------- "To watch" alerts ----------
-const alertText = (a) => (a.kind === 'season' ? t('alertSeason')(a.title, a.n)
+const alertText = (a) => (a.kind === 'person' ? t('alertPerson')(a.name, a.title) : a.kind === 'season' ? t('alertSeason')(a.title, a.n)
   : a.kind === 'episode' ? t('alertEpisode')(a.title, epCode(a))
     : t('alertPlatform')(a.title, a.names.join(', ')));
 // Banner at the top of the Mood and My lists pages.
@@ -1612,6 +1689,15 @@ async function checkAlerts() {
           store.setSnap(k, cur);
         } catch { /* offline or title removed: try again later */ }
       }));
+    }
+    // New releases of followed people, each person at most once a day.
+    const people = Object.values(store.getPeople()).filter((p) => Date.now() - p.checked > 20 * 3600e3).slice(0, 20);
+    for (const p of people) {
+      try {
+        const works = newReleases((await api.person(p.id)).combined_credits, p);
+        works.forEach((w) => found.push({ kind: 'person', person: p.id, name: p.name, key: `person:${p.id}:${w.media_type}:${w.id}`, id: w.id, media_type: w.media_type, title: w.title || w.name, poster_path: w.poster_path }));
+        store.markPerson(p.id, works.map((w) => `${w.media_type}:${w.id}`));
+      } catch { /* offline: try again later */ }
     }
     store.addAlerts(found);
     // Also on the phone, through the ntfy app, when notifications are on.

@@ -73,6 +73,9 @@ Es una aplicación web instalable (PWA), sin servidor, sin cuenta y sin dependen
 | 🏷️ **Etiquetas que se quitan** | Lo que la app ha entendido aparece en etiquetas: pulsa × para quitar una. |
 | 👪 **¿Con quién?** | Solo, en pareja, en familia o con amigos. En familia, solo para todos los públicos. La elección no se guarda. |
 | 🎞️ **Sagas en orden** | La ficha de una película muestra su saga en orden de estreno y la parte que te falta. |
+| ⭐ **Seguir personas** | Sigue a un actor o director y recibe un aviso cuando estrene algo. |
+| 🗂️ **Listas propias y notas privadas** | Crea tus listas y anota un título para ti. Las notas nunca se comparten ni van por QR. |
+| 🔁 **Revisionados** | Guarda la fecha de cada vez que vuelves a ver un título. |
 
 ## Compatible con todas las pantallas
 

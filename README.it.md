@@ -73,6 +73,9 @@ Scrivi cosa ti va di vedere come lo diresti a un amico, **in italiano, inglese, 
 | 🏷️ **Etichette rimovibili** | Ciò che l'app ha capito appare in etichette: × per toglierne una. |
 | 👪 **Con chi?** | Da solo, in due, in famiglia o con amici. In famiglia solo titoli per tutti. La scelta non viene salvata. |
 | 🎞️ **Saghe in ordine** | La scheda di un film elenca la saga per data di uscita e il capitolo che ti manca. |
+| ⭐ **Seguire persone** | Segui un attore o regista e ricevi un avviso quando esce qualcosa di nuovo. |
+| 🗂️ **Liste personali e note private** | Crea le tue liste e annota un titolo. Le note non vengono mai condivise né inviate via QR. |
+| 🔁 **Nuove visioni** | Conserva la data di ogni volta che rivedi un titolo. |
 
 ## Compatibile con ogni schermo
 

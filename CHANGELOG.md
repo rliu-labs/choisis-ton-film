@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Follow an actor or director** from their page: an alert when a title of theirs is released after that day (My lists → ⭐ People). With phone notifications on, their name is sent unencrypted; the settings say so.
+- **Own lists** (My lists → 🗂️) and a **private note** per title. Notes are never in share links or QR transfers; they are in the export file.
+- **Rewatch dates** on seen titles.
 - **Three for tonight**: a mood search starts with three titles not seen yet, each with up to three reasons; "Three others" and "All results" follow.
 - **Removable tags** replace the "Here's what I understood" sentence.
 - **Who is watching?** (just me, two of us, family, friends) ranks the results; "Family" also leaves out horror, thrillers and war and asks TMDB for all-ages ratings. Kept in memory only.

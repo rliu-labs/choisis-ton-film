@@ -73,6 +73,9 @@ Hiya application web katinstalla (PWA), bla serveur, bla compte, bla dépendance
 | 🏷️ **Étiquettes li kat7eyed** | Dakchi li fhmat l'appli kayban f étiquettes : × bach t7eyed wa7da. |
 | 👪 **M3a men ?** | Bo7di, joj, m3a l3a2ila wla s7ab. M3a l3a2ila ghir li mzyan l kolchi. Had l'ikhtiyar ma kaytsjjelch. |
 | 🎞️ **Sagas b tartib** | La fiche dyal film katbiyen la saga kamla w joz2 li mazal ma cheftih. |
+| ⭐ **Tbe3 nas** | Tbe3 mmettel wla mokhrij : alerte mli ykherrej chi 7aja jdida. |
+| 🗂️ **Listes dyalk w mola7adat khassa** | Sawb les listes dyalk w kteb mola7ada 3la l3onwan. Les mola7adat ma katpartajach w ma katmchich b QR. |
+| 🔁 **3awed cheftih** | 7fed tarikh kol merra 3awedti cheftih. |
 
 ## Katkhdem f ga3 les écrans
 
